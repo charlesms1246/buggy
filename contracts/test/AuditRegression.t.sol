@@ -82,6 +82,32 @@ contract AuditRegressionTest is PQTestBase {
         assertEq(nonce, 1);
     }
 
+    function test_audit2_approveCannotTouchAnotherOwnersGrant() public {
+        Portcullis p = new Portcullis();
+        DemoToken t = new DemoToken();
+        _grant(p, address(t), 100);
+        uint48 granted = uint48(block.timestamp) + 60;
+
+        vm.warp(block.timestamp + 1);
+        vm.startPrank(attacker);
+        p.approve(address(t), spender, type(uint160).max, uint48(block.timestamp) + 60);
+        p.approveForWindow(address(t), spender, type(uint160).max, 90);
+        vm.stopPrank();
+
+        (uint160 amount, uint48 expiration, uint48 nonce) = p.allowance(owner, address(t), spender);
+        assertEq(amount, 100);
+        assertEq(expiration, granted);
+        assertEq(nonce, 1);
+        (amount, expiration, nonce) = p.allowance(attacker, address(t), spender);
+        assertEq(amount, type(uint160).max);
+        assertEq(expiration, block.timestamp + 90);
+        assertEq(nonce, 2);
+
+        vm.prank(spender);
+        vm.expectRevert(abi.encodeWithSelector(Portcullis.InsufficientAllowance.selector, 100));
+        p.transferFrom(owner, spender, 101, address(t));
+    }
+
     function test_audit3_overCapRevertsInsufficientAllowanceNotOverflow() public {
         Portcullis p = new Portcullis();
         DemoToken t = new DemoToken();

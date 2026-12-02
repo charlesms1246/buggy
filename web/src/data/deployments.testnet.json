@@ -160,7 +160,7 @@
     {
       "step": "attest",
       "label": "ML-DSA signed attestation for GuardedVault",
-      "hash": "0x90f50e252009baae5d02347548f7185f723188d6f109a127049983ef30afe1db",
+      "hash": "0x9a08e963d32ff5eb086fdf1721a5e7a318e5034ca02dff30debc737c30f83cd0",
       "outcome": "success"
     }
   ]

@@ -51,12 +51,12 @@ The vaults are wired to `0x…0b01`, a precompile that is inactive on diana, to 
 | Portcullis refuses a pull above the cap | [`0x6eaf1de2…5dbf5d`](https://explore.qore.network/tx/0x6eaf1de26cf7d2e8ba495fbec5652367b288e4c1e1ec9347f313dbab415dbf5d?network=testnet) | reverted `InsufficientAllowance` |
 | Spender pulls within cap and time | [`0x5a76092e…c89cb8`](https://explore.qore.network/tx/0x5a76092ecacb58a5136c74d67e35b83d512602f28ff6e4fa85ffbeb507c89cb8?network=testnet) | success |
 | Portcullis refuses a pull after expiry | [`0x30a92bde…9e4c82`](https://explore.qore.network/tx/0x30a92bdee9c9f0944d42f966c6f334c08435c0cb08515c02af5f404c699e4c82?network=testnet) | reverted `AllowanceExpired` |
-| ML-DSA-signed attestation for GuardedVault | [`0x90f50e25…afe1db`](https://explore.qore.network/tx/0x90f50e252009baae5d02347548f7185f723188d6f109a127049983ef30afe1db?network=testnet) | success |
+| ML-DSA-signed attestation for GuardedVault | [`0x9a08e963…f83cd0`](https://explore.qore.network/tx/0x9a08e963d32ff5eb086fdf1721a5e7a318e5034ca02dff30debc737c30f83cd0?network=testnet) | success |
 
 The explorer may label EVM-reverted transactions as successful; check the receipt `status` over JSON-RPC (`cast receipt <hash> status --rpc-url https://evm-testnet.qore.host`) to confirm a revert.
 
 All 25 demo transactions, including deployments and funding, are in [`demo/deployments.testnet.json`](demo/deployments.testnet.json).
-The attested `reportHash` `0xbe54c1e97dedf74bcf12d129f8eabb171adadf91d054f297140749a45199f766` is the keccak256 of
+The attested `reportHash` `0xdfbafbef3d70656e695ede32f68c7d287b9230d102045b88eb6bd6ad45733d19` is the keccak256 of
 [`demo/report.guarded.json`](demo/report.guarded.json); regenerate it with `portcheck report` (below).
 
 ## How it works
@@ -98,7 +98,7 @@ with mocks on the six QoreChain precompile addresses disabled. A negative test t
 Requires Node 22+ and Foundry.
 
 ```sh
-cd contracts && forge build && forge test          # 70 tests
+cd contracts && forge build && forge test          # 71 tests
 cd ../cli && npm ci && npm run build && npm test
 cd ../demo && npm ci
 cp .env.example .env    # two throwaway testnet mnemonics; fund both from the testnet faucet
@@ -116,6 +116,11 @@ cli/        portcheck CLI (TypeScript)
 demo/       testnet scripts and the recorded run
 web/        project website (Vite + React)
 ```
+
+## Security audit
+The kit went through the two-stage QCAI audit (QoreChain AI Smart Contract Auditor). Reports are in [`docs/audit/`](docs/audit/).
+[`docs/AUDIT.md`](docs/AUDIT.md) maps every finding to its resolution and to a regression test in
+[`contracts/test/AuditRegression.t.sol`](contracts/test/AuditRegression.t.sol). No finding was confirmed, so the deployed contracts are unchanged.
 
 ## Limits
 - QGuard and Portcullis are opt-in: they protect accounts that adopt them, not the whole EVM lane.
