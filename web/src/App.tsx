@@ -143,8 +143,8 @@ const names = ['pqcVerify', 'pqcKeyStatus', 'PRISM', 'aiRisk', 'aiAnomaly']
 
 function Manifesto() {
   return (
-    <Screen tone="feature" label="Why Buggy" wave>
-      <div className="my-auto py-10">
+    <Screen tone="feature" label="Why Buggy" wave natural>
+      <div className="my-auto py-10 lg:pb-44">
         <ul aria-label="QoreChain precompiles the kit checks" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-lg font-bold tracking-tight text-fg/80 lg:text-2xl">
           {names.map((p) => (
             <li key={p}>{p}</li>
@@ -173,7 +173,7 @@ function Results() {
   return (
     <Screen tone="bg" label="Audit and tests" id="audit">
       <div className="my-auto grid gap-3 lg:grid-cols-[1.9fr_1fr]">
-        <figure className="flex min-h-[22rem] flex-col justify-between gap-8 rounded-[22px] bg-raised p-8 lg:h-[26rem] lg:p-10">
+        <figure className="flex min-h-[22rem] flex-col justify-between gap-8 rounded-[22px] bg-raised p-8 lg:min-h-[26rem] lg:p-10">
           <blockquote className="max-w-[26ch] text-[1.7rem] font-medium leading-[1.2] tracking-[-0.02em] lg:text-[2.1rem]">
             Two QCAI audit stages raised 13 findings, mostly the same ones twice. None was confirmed: each is answered by a regression test or a stated design reason.
           </blockquote>
@@ -184,7 +184,7 @@ function Results() {
             </a>
           </figcaption>
         </figure>
-        <figure className="flex min-h-[22rem] flex-col justify-between gap-8 rounded-[22px] bg-fg p-8 text-bg lg:h-[26rem] lg:p-10">
+        <figure className="flex min-h-[22rem] flex-col justify-between gap-8 rounded-[22px] bg-fg p-8 text-bg lg:min-h-[26rem] lg:p-10">
           <blockquote className="text-[1.7rem] font-medium leading-[1.2] tracking-[-0.02em] lg:text-[2.1rem]">
             71 contract tests pass, and portcheck finds no silent bypass in the kit.
           </blockquote>

@@ -89,6 +89,7 @@ export function Ledger() {
                 aria-pressed={s === step}
                 aria-controls="ledger-panel"
                 onClick={() => setStep(s)}
+                onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
                 className={cn(
                   'shrink-0 rounded-xl px-3 py-2 text-left transition-colors',
                   s === step ? 'bg-fg/10 text-fg' : 'text-fg-soft hover:text-fg',
