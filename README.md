@@ -88,32 +88,29 @@ A naive gate sees **success on 8 of 8 calls**. FailClosedPQ sees **3 live precom
 ## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Dev["Developer machine / CI"]
-        T["Your Foundry tests"] --> PC["portcheck CLI"]
-        PC -->|"report.json + keccak256"| R["Signed report"]
-    end
+flowchart TB
+    U["Owner with an ML-DSA-87 key<br/>signs each call"] --> Q
+    RL["Any relayer with an open EVM window"] -->|"execute()"| Q
+    O["Token owner"] -->|"approve: cap + expiry"| PO
+    T["Your Foundry tests"] --> PC["portcheck CLI"]
+    PC -->|"signed report hash"| AT
 
-    subgraph EVM["QoreChain EVM (diana testnet)"]
+    subgraph EVM["QoreChain EVM, diana testnet"]
         Q["QGuard wallet"]
-        PO["Portcullis"]
         GV["Your contract / GuardedVault"]
         AT["Attestations registry"]
         CP["CapabilityProbe"]
-        F{{"FailClosedPQ library"}}
+        PO["Portcullis"]
+        F{{"FailClosedPQ"}}
         Q --> F
         GV --> F
         AT --> F
         CP --> F
-        F -->|"verify"| P1[("pqcVerify 0x…0a01")]
-        F -->|"requireProvenKey"| P2[("pqcKeyStatus 0x…0a02")]
     end
 
-    U["Owner with an ML-DSA-87 key"] -->|"signs each call"| Q
-    RL["Any relayer with an open EVM window"] -->|"execute()"| Q
-    O["Token owner"] -->|"approve with cap + expiry"| PO
-    R -->|"attest() with ML-DSA signature"| AT
-    W["Website (browser)"] -. "read-only eth_call" .-> EVM
+    F -->|"verify"| P1[("pqcVerify 0x…0a01")]
+    F -->|"requireProvenKey"| P2[("pqcKeyStatus 0x…0a02")]
+    W["Website in your browser"] -. "read-only eth_call" .-> EVM
     W -. "read-only eth_call" .-> M[("Mainnet 9801")]
 ```
 
