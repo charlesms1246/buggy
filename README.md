@@ -38,7 +38,7 @@ Buggy is a kit that closes that gap, shown end to end with real transactions on 
 8. [Security audit](#security-audit)
 9. [Built with AI](#built-with-ai)
 10. [Limits](#limits)
-11. [Credits and license](#credits-and-license)
+11. [License](#license)
 
 ---
 
@@ -376,16 +376,6 @@ Further findings from this review are being disclosed privately to the QoreChain
 
 ---
 
-## Credits and license
-
-Built with these open-source projects:
-
-- [Foundry](https://github.com/foundry-rs/foundry) and [forge-std](https://github.com/foundry-rs/forge-std) (MIT / Apache-2.0), vendored in `contracts/lib/forge-std`.
-- [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk) and [`@qorechain/pqc`](https://www.npmjs.com/package/@qorechain/pqc) (Apache-2.0): hybrid signing, ML-DSA-87 keys, authorisation windows.
-- [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) (MIT): the ML-DSA backend of `@qorechain/pqc`, and the in-browser signer of the live demo.
-- [viem](https://viem.sh) (MIT): EVM calls in the CLI, demo and website.
-- [React](https://react.dev) and [Vite](https://vite.dev) (MIT): the website. [tsx](https://github.com/privatenumber/tsx) and TypeScript: the scripts.
-- [Tailwind CSS](https://tailwindcss.com) (MIT) and the [Montserrat](https://github.com/JulietaUla/Montserrat) typeface (SIL OFL 1.1, self-hosted via Fontsource): the website.
-- The website's design system (tokens, window frames, section nav, gradient reveal) is ported from [glade](https://github.com/charlesms1246/glade), by the same author.
+## License
 
 Released under the [MIT license](LICENSE).
