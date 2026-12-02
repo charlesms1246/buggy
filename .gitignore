@@ -4,6 +4,7 @@ claude-docs/
 !README.md
 !**/README.md
 !docs/AUDIT.md
+!AI_USAGE.md
 
 # secrets
 .env
