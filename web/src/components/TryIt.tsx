@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BaseError, ContractFunctionRevertedError, decodeErrorResult, encodeFunctionData, parseAbi, parseEther, size, toHex, type Hex } from 'viem'
+import { BaseError, ContractFunctionRevertedError, decodeErrorResult, encodeFunctionData, parseAbi, parseEther, size, slice, toHex, type Hex } from 'viem'
 import { clients, short, type Network } from '../lib/chains'
 import { deployments } from '../lib/deployments'
 import { Block, Chip, FeatureHead, Window } from '../ui/ui'
@@ -25,18 +25,19 @@ type Answer = { status: 'success' | 'reverted' | 'error'; data: Hex }
 
 /** The rule FailClosedPQ applies to a pqcVerify answer (FailClosedPQ.sol, verifyAt). */
 function failClosed(a: Answer): { ok: boolean; text: string } {
-  if (a.status === 'error') return { ok: false, text: 'no answer: refused' }
-  if (a.status === 'reverted') return { ok: false, text: 'call failed: refused' }
-  if (size(a.data) === 0) return { ok: false, text: 'reverts PrecompileInactive' }
-  if (size(a.data) !== 32) return { ok: false, text: 'reverts MalformedReturn' }
-  return BigInt(a.data) === 1n ? { ok: true, text: 'signature valid: passes' } : { ok: false, text: 'reverts PQSignatureInvalid' }
+  if (a.status === 'error') return { ok: false, text: 'no answer from the RPC' }
+  if (a.status === 'reverted' || size(a.data) < 32) return { ok: false, text: 'would revert PrecompileInactive' }
+  const word = BigInt(slice(a.data, 0, 32))
+  if (word > 1n) return { ok: false, text: 'would revert MalformedReturn' }
+  return word === 1n ? { ok: true, text: 'signature valid: passes' } : { ok: false, text: 'would revert PQSignatureInvalid' }
 }
 
 /** What a gate that only checks for a successful call does (NaiveVault.sol). */
 function naive(a: Answer): { ok: boolean; text: string } {
-  if (a.status !== 'success') return { ok: false, text: 'refused' }
+  if (a.status === 'error') return { ok: false, text: 'no answer from the RPC' }
+  if (a.status !== 'success') return { ok: false, text: 'would revert BadSignature' }
   if (size(a.data) === 0) return { ok: true, text: 'no reply, so it passes' }
-  return BigInt(a.data) === 1n ? { ok: true, text: 'passes' } : { ok: false, text: 'refused' }
+  return BigInt(slice(a.data, 0, 32)) !== 0n ? { ok: true, text: 'passes' } : { ok: false, text: 'would revert BadSignature' }
 }
 
 async function ask(n: Network, s: Signed, message: string): Promise<Answer> {
@@ -55,6 +56,7 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
   const [tamper, setTamper] = useState(false)
   const [answers, setAnswers] = useState<Partial<Record<Network, Answer>>>({})
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const checked = tamper && signed ? `${signed.message}!` : signed?.message
 
@@ -69,22 +71,29 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
   }
 
   const sign = async () => {
+    if (busy) return
     setBusy(true)
     setTamper(false)
-    // Loaded on demand so the page itself stays light.
-    const { ml_dsa87 } = await import('@noble/post-quantum/ml-dsa.js')
-    const t = performance.now()
-    const { publicKey, secretKey } = ml_dsa87.keygen()
-    const signature = ml_dsa87.sign(new TextEncoder().encode(message), secretKey)
-    const s: Signed = { message, publicKey: toHex(publicKey), signature: toHex(signature), ms: Math.round(performance.now() - t) }
-    setSigned(s)
-    onSigned(s)
-    await verify(s, message)
-    setBusy(false)
+    setFailed(false)
+    try {
+      // Loaded on demand so the page itself stays light.
+      const { ml_dsa87 } = await import('@noble/post-quantum/ml-dsa.js')
+      const t = performance.now()
+      const { publicKey, secretKey } = ml_dsa87.keygen()
+      const signature = ml_dsa87.sign(new TextEncoder().encode(message), secretKey)
+      const s: Signed = { message, publicKey: toHex(publicKey), signature: toHex(signature), ms: Math.round(performance.now() - t) }
+      setSigned(s)
+      onSigned(s)
+      await verify(s, message)
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const flip = async () => {
-    if (!signed) return
+    if (!signed || busy) return
     setBusy(true)
     const next = !tamper
     setTamper(next)
@@ -106,11 +115,11 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
           className="code mt-2 w-full rounded-xl border border-border bg-raised px-3 py-2 text-fg outline-none focus:border-accent-ink"
         />
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={buttonClass('primary', 'sm')} onClick={sign} disabled={busy || !message.trim()}>
+          <button type="button" className={buttonClass('primary', 'sm')} onClick={sign} disabled={!message.trim()} aria-disabled={busy}>
             {busy && !signed ? 'Signing…' : signed ? 'New key, sign again' : 'Make a key and sign'}
           </button>
-          <button type="button" className={buttonClass('secondary', 'sm')} onClick={flip} disabled={busy || !signed} aria-pressed={tamper}>
-            {tamper ? 'Check the real message' : 'Change one character'}
+          <button type="button" className={buttonClass('secondary', 'sm')} onClick={flip} disabled={!signed} aria-disabled={busy} aria-pressed={tamper}>
+            {tamper ? 'Check the real message' : 'Tamper with the message'}
           </button>
         </div>
 
@@ -118,7 +127,7 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
           <Rows
             className="mt-6"
             rows={[
-              ['Key', `fresh ML-DSA-87, ${size(signed.publicKey).toLocaleString('en-US')} bytes, made ${signed.ms} ms ago in this tab`],
+              ['Key', `fresh ML-DSA-87, ${size(signed.publicKey).toLocaleString('en-US')} bytes, made and signed in ${signed.ms} ms in this tab`],
               ['Signature', `${size(signed.signature).toLocaleString('en-US')} bytes · ${short(signed.signature, 6, 4)}`],
               ['Checked message', <span key="m" className="code">{JSON.stringify(checked)}</span>],
             ]}
@@ -126,9 +135,11 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
         ) : (
           <p className="mt-6 text-sm leading-relaxed text-fg-soft">
             Your browser makes a new ML-DSA-87 key, signs the message and sends both to the pqcVerify precompile on testnet and
-            on mainnet with eth_call. The key never leaves the tab and nothing is sent as a transaction.
+            on mainnet with eth_call. The secret key never leaves the tab and nothing is sent as a transaction.
           </p>
         )}
+
+        {failed && <p className="mt-4 text-sm text-fg">Could not load the signing code. Check your connection and try again.</p>}
 
         {signed && (
           <div aria-live="polite" className="mt-6 overflow-hidden rounded-2xl border border-border">
@@ -143,7 +154,7 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
                     </span>
                   </div>
                   {a && (
-                    <div className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">
+                    <div className="mt-2 grid gap-1.5 text-sm xl:grid-cols-2">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="text-fg-soft">Naive gate</span>
                         <Chip tone={naive(a).ok && size(a.data) === 0 ? 'bad' : naive(a).ok ? 'good' : 'wait'}>{naive(a).text}</Chip>
@@ -158,6 +169,12 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
               )
             })}
           </div>
+        )}
+        {signed && (
+          <p className="mt-3 text-xs leading-relaxed text-fg-soft">
+            The answers are the chain's. The gate verdicts apply each rule (NaiveVault.sol, FailClosedPQ.sol) to that raw answer
+            here in your browser; step 2 runs the real contracts.
+          </p>
         )}
       </div>
     </Window>
@@ -176,7 +193,8 @@ const vaults = [
 // A recipient nobody controls; the call is only simulated.
 const RECIPIENT = '0x000000000000000000000000000000000000bEEF' as const
 
-type Outcome = { open: boolean; text: string }
+/** open: the gate let the call through; false: it refused; undefined: no answer, so nothing can be said. */
+type Outcome = { open?: boolean; text: string }
 
 async function tryWithdraw(vault: Hex, signature: Hex): Promise<Outcome> {
   const data = encodeFunctionData({ abi, functionName: 'withdraw', args: [RECIPIENT, parseEther('0.1'), signature] })
@@ -185,14 +203,14 @@ async function tryWithdraw(vault: Hex, signature: Hex): Promise<Outcome> {
     return { open: true, text: 'would pay out 0.1 QOR' }
   } catch (e) {
     const raw = e instanceof BaseError ? (e.walk((x) => typeof (x as { data?: unknown }).data === 'string') as { data?: Hex } | null)?.data : undefined
-    if (!raw) return { open: false, text: 'no answer from the RPC' }
+    if (!raw) return { text: 'no answer from the RPC' }
     try {
       const err = decodeErrorResult({ abi: [...abi, ...parseAbi(['error Error(string)'])], data: raw })
       // "send failed" comes after the signature check, so the gate already let the call through.
       if (err.errorName === 'Error' && err.args?.[0] === 'send failed') return { open: true, text: 'gate passed; stopped only because the vault is empty' }
       return { open: false, text: `reverts ${err.errorName}${err.errorName === 'PrecompileInactive' ? '(0x…0b01)' : '()'}` }
     } catch {
-      return { open: false, text: `reverts ${raw.slice(0, 10)}` }
+      return { text: `unrecognised revert ${raw.slice(0, 10)}` }
     }
   }
 }
@@ -204,12 +222,13 @@ function Withdraw({ signed }: { signed?: Signed }) {
   const valid = /^0x([0-9a-fA-F]{2})*$/.test(sig)
 
   const run = async () => {
+    if (busy) return
     setBusy(true)
     setResults({})
     await Promise.all(
       vaults.map(async (v) => {
         const address = deployments.contracts[v.key]
-        const r = address ? await tryWithdraw(address, sig) : { open: false, text: 'not deployed' }
+        const r: Outcome = address ? await tryWithdraw(address, sig) : { text: 'not deployed' }
         setResults((x) => ({ ...x, [v.key]: r }))
       }),
     )
@@ -226,13 +245,14 @@ function Withdraw({ signed }: { signed?: Signed }) {
           id="try-sig"
           value={sig}
           spellCheck={false}
+          maxLength={20000}
           onChange={(e) => setSig(e.target.value.trim() as Hex)}
           aria-invalid={!valid}
           className={cn('code mt-2 w-full truncate rounded-xl border bg-raised px-3 py-2 text-fg outline-none focus:border-accent-ink', valid ? 'border-border' : 'border-fg')}
         />
         {!valid && <p className="mt-1 text-xs text-fg-soft">Use 0x followed by an even number of hex digits.</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={buttonClass('primary', 'sm')} onClick={run} disabled={busy || !valid}>
+          <button type="button" className={buttonClass('primary', 'sm')} onClick={run} disabled={!valid} aria-disabled={busy}>
             {busy ? 'Calling…' : 'Call withdraw on all four'}
           </button>
           <button type="button" className={buttonClass('secondary', 'sm')} onClick={() => signed && setSig(signed.signature)} disabled={!signed}>
@@ -252,7 +272,13 @@ function Withdraw({ signed }: { signed?: Signed }) {
                   <span className="text-sm font-medium">
                     {v.key} <span className="font-normal text-fg-soft">· {v.gate} gate</span>
                   </span>
-                  {r ? <Chip tone={r.open ? 'bad' : 'good'}>{r.open ? 'gate open' : 'gate held'}</Chip> : <Chip tone="wait">{busy ? 'calling…' : 'not called yet'}</Chip>}
+                  {!r ? (
+                    <Chip tone="wait">{busy ? 'calling…' : 'not called yet'}</Chip>
+                  ) : r.open === undefined ? (
+                    <Chip tone="wait">no answer</Chip>
+                  ) : (
+                    <Chip tone={r.open ? 'bad' : 'good'}>{r.open ? 'gate open' : 'gate held'}</Chip>
+                  )}
                 </div>
                 <p className="mt-1 text-xs text-fg-soft">
                   {v.precompile}
@@ -287,7 +313,7 @@ export function TryIt() {
         <Withdraw signed={signed} />
       </div>
       <p className="mt-6 max-w-3xl text-sm leading-relaxed text-fg-soft">
-        Every answer here comes from the chain at the moment you click. Mainnet is only read, never written to.
+        Every call here goes to the chain at the moment you click. Mainnet is only read, never written to.
       </p>
     </Block>
   )
