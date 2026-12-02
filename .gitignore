@@ -1,0 +1,23 @@
+# private planning, notes and session memory (never committed)
+claude-docs/
+*.md
+!README.md
+!**/README.md
+
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+*.dilithium
+secrets/
+
+# build output
+node_modules/
+dist/
+out/
+cache/
+broadcast/
+coverage/
+.vercel/
+.DS_Store
