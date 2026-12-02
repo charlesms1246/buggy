@@ -21,7 +21,7 @@ portcheck report ${dir}`
   return (
     <section className="cta" id="cli" aria-labelledby="cta-h">
       <div className="cta__main">
-        <h2 id="cta-h" className="reveal">
+        <h2 id="cta-h">
           Check your gates before you port
         </h2>
         <form

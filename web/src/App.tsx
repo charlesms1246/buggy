@@ -6,6 +6,7 @@ import { Ledger } from './components/Ledger'
 import { Pinned } from './components/Pinned'
 import { Probe } from './components/Probe'
 import { Showcase } from './components/Showcase'
+import { Stats } from './components/Stats'
 
 function useReveal() {
   useEffect(() => {
@@ -20,9 +21,19 @@ function useReveal() {
       },
       { threshold: 0 },
     )
-    document.querySelectorAll('.reveal, .shutter').forEach((el) => io.observe(el))
+    const els = document.querySelectorAll('.reveal, .shutter')
+    els.forEach((el) => io.observe(el))
     document.documentElement.classList.add('js')
-    return () => io.disconnect()
+    // Never leave content hidden: reveal whatever is already in view if the observer has not fired yet.
+    const t = setTimeout(() => {
+      els.forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in')
+      })
+    }, 1500)
+    return () => {
+      io.disconnect()
+      clearTimeout(t)
+    }
   }, [])
 }
 
@@ -60,11 +71,13 @@ export default function App() {
               </a>
             </div>
           </div>
-          <div className="hero__stage">
+          <figure className="hero__stage">
             <Probe />
-          </div>
+            <figcaption className="fig">fig. 1 — four precompiles, two chains, called from your browser just now</figcaption>
+          </figure>
         </section>
 
+        <Stats />
         <Showcase />
 
         <figure className="band-pic">

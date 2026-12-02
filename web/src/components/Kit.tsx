@@ -35,11 +35,12 @@ PASS_BOTH: 2  FAIL_CLOSED: 1
 SILENT_BYPASS: 1
 exit 1`
 
-type Cell = { title: string; text: string; ui: ReactNode }
+type Cell = { title: string; text: string; ui: ReactNode; fig?: string }
 
 const cells: Cell[] = [
   {
     title: 'FailClosedPQ',
+    fig: 'fig. 2 — the check inside FailClosedPQ.isValidAt',
     text: 'A Solidity library for every PQ precompile call. No answer, a short answer or a failed call reverts. Empty success never counts as yes.',
     ui: (
       <pre className="frag frag--code" data-ui>
@@ -105,6 +106,7 @@ const cells: Cell[] = [
   },
   {
     title: 'portcheck',
+    fig: 'fig. 3 — portcheck on the demo vaults, exit 1',
     text: 'A command line tool that runs your Foundry tests twice, once with the precompiles off, and fails the build on every gate that silently opens.',
     ui: (
       <pre className="frag frag--code frag--term" data-ui>
@@ -114,7 +116,7 @@ const cells: Cell[] = [
   },
   {
     title: 'Attestations',
-    text: 'An on-chain record that a contract passed portcheck, signed with the attester’s registered ML-DSA-87 key and pinned to the contract’s code hash.',
+    text: 'An on-chain record of one contract’s portcheck result, pass or fail, signed with the attester’s proven ML-DSA-87 key and pinned to the contract’s code hash.',
     ui: (
       <div className="frag frag--rec" data-ui>
         <p className="frag__title">Attested</p>
@@ -133,7 +135,7 @@ const cells: Cell[] = [
 export function Kit() {
   return (
     <section className="kit" id="kit" aria-labelledby="kit-h">
-      <h2 id="kit-h" className="reveal">
+      <h2 id="kit-h">
         The kit, in six parts
       </h2>
       <div className="kit__grid">
@@ -142,6 +144,7 @@ export function Kit() {
             <div className="kit__text">
               <h3>{c.title}</h3>
               <p>{c.text}</p>
+              {c.fig && <p className="fig">{c.fig}</p>}
             </div>
             <div className="kit__ui">{c.ui}</div>
           </article>

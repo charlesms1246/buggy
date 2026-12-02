@@ -79,9 +79,12 @@ export function Pinned() {
         ))}
       </div>
       <div className="pinned__stage">
-        <pre className="frag frag--code frag--term pinned__term" data-ui aria-live="polite">
-          <code>{`${head}\n\n${steps[active].out}`}</code>
-        </pre>
+        <figure>
+          <pre className="frag frag--code frag--term pinned__term" data-ui aria-live="polite">
+            <code>{`${head}\n\n${steps[active].out}`}</code>
+          </pre>
+          <figcaption className="fig fig--on-stage">fig. 4 — the same suite, testnet profile then mainnet profile</figcaption>
+        </figure>
       </div>
     </section>
   )

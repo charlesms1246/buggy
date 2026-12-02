@@ -18,7 +18,7 @@ Buggy turns that trap into a kit you can drop into a project:
 | **portcheck** CLI | Re-runs a Foundry project's own tests under a "mainnet profile" | Shipping a gate that silently passes; also probes chains and scans sources |
 | **Attestations** | Registry of ML-DSA-signed portcheck results | Unverifiable "we checked it" claims |
 
-Website: **https://buggy-omega.vercel.app** — live read-only probe of both networks, the on-chain demo ledger and the attestation feed.
+Website: **https://buggy.charlesms.dev** — live read-only probe of both networks, the on-chain demo ledger and the attestation feed.
 
 ## Live on testnet (`qorechain-diana`, EVM chain id 9800)
 

@@ -68,7 +68,7 @@ export function Ledger() {
 
   return (
     <section className="ledger" id="onchain" aria-labelledby="ledger-h">
-      <div className="ledger__head reveal">
+      <div className="ledger__head">
         <h2 id="ledger-h">
           <span className="soft">Every claim here</span> has a transaction
         </h2>
@@ -102,8 +102,8 @@ export function Ledger() {
             const r = t.hash ? receipts[t.hash] : undefined
             return (
               <li key={t.label} className="band">
-                <span className={`band__out band__out--${r ?? 'wait'}`}>
-                  {r === 'unknown' ? 'no answer' : (r ?? 'checking…')}
+                <span className="band__out">
+                  <span className={`chip chip--${r ?? 'wait'}`}>{r === 'unknown' ? 'no answer' : (r ?? 'checking')}</span>
                   <small>receipt</small>
                 </span>
                 <span className="band__label">
