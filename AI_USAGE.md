@@ -8,6 +8,7 @@ Buggy was built by one person, Charles M S, working with a small team of AI codi
 |---|---|
 | [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5 and Claude Sonnet 5.5, depending on the session), several sessions at once | Writing the contracts, tests, CLI, demo scripts and website; review; commits |
 | Claude in Chrome | Driving the browser: design research, the QCAI audit on the QoreChain dashboard, visual QA of the site at many screen sizes |
+| Headless Chromium driven by Playwright | The checkers' layout and console checks of the live site at many screen sizes |
 | QoreChain AI Smart Contract Auditor (QCAI) | Two-stage audit of the kit (`docs/audit/`) |
 
 No AI was used at run time. The contracts, CLI and website contain no model calls.
