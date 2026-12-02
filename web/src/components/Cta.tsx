@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Block, Window } from '../ui/ui'
+import { buttonClass } from '../ui/cls'
 
 export function Cta() {
   const [path, setPath] = useState('')
@@ -18,62 +20,62 @@ portcheck report ${dir}`
     setTimeout(() => setCopied(false), 1600)
   }
 
+  const defs = [
+    ['probe', 'Read-only calls to each custom precompile on testnet and mainnet.'],
+    ['test', 'Your Foundry tests, twice, with a verdict per test. Exits 1 on any silent bypass.'],
+    ['scan', 'Static search for precompile calls that never check the length of the answer.'],
+    ['report', 'A canonical JSON report and its keccak256, ready to attest on chain.'],
+  ]
+
   return (
-    <section className="cta" id="cli" aria-labelledby="cta-h">
-      <div className="cta__main">
-        <h2 id="cta-h">
-          Check your gates before you port
-        </h2>
-        <form
-          className="cta__form reveal"
-          onSubmit={(e) => {
-            e.preventDefault()
-            copy()
-          }}
-        >
-          <span>Run portcheck on</span>
-          <label className="sr-only" htmlFor="cta-path">
-            Path to your Foundry project
-          </label>
-          <input
-            id="cta-path"
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-            placeholder="./contracts"
-            spellCheck={false}
-            autoComplete="off"
-          />
-          <button type="submit" className="btn">
-            {copied ? 'Copied' : 'Copy'}
-          </button>
-        </form>
-        <p className="cta__after reveal">Copies the test command for that folder. Install from the cli folder of the repo, then:</p>
-        <pre className="frag frag--code frag--term cta__cmds reveal" data-ui>
-          <code>{cmds}</code>
-        </pre>
-        <dl className="cta__defs reveal">
-          <div>
-            <dt>probe</dt>
-            <dd>Read-only calls to each custom precompile on testnet and mainnet.</dd>
-          </div>
-          <div>
-            <dt>test</dt>
-            <dd>Your Foundry tests, twice, with a verdict per test. Exits 1 on any silent bypass.</dd>
-          </div>
-          <div>
-            <dt>scan</dt>
-            <dd>Static search for precompile calls that never check the length of the answer.</dd>
-          </div>
-          <div>
-            <dt>report</dt>
-            <dd>A canonical JSON report and its keccak256, ready to attest on chain.</dd>
-          </div>
-        </dl>
+    <Block id="cli" label="Run portcheck">
+      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className="display-lg">
+            Check your gates
+            <br />
+            <span className="text-fg-soft">before you port</span>
+          </h2>
+          <form
+            className="reveal mt-10 flex flex-wrap items-center gap-3 rounded-full border border-border bg-surface p-1.5 pl-5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              copy()
+            }}
+          >
+            <span className="text-sm text-fg-soft">Run portcheck on</span>
+            <label className="sr-only" htmlFor="cta-path">
+              Path to your Foundry project
+            </label>
+            <input
+              id="cta-path"
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+              placeholder="./contracts"
+              spellCheck={false}
+              autoComplete="off"
+              className="code min-w-0 flex-1 bg-transparent py-2 text-fg outline-none placeholder:text-fg-soft"
+            />
+            <button type="submit" className={buttonClass('primary', 'md')}>
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </form>
+          <p className="mt-3 text-sm text-fg-soft">Copies the test command for that folder. Install from the cli folder of the repo, then:</p>
+          <dl className="mt-10 divide-y divide-border">
+            {defs.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 py-3 text-[15px]">
+                <dt className="code font-medium text-fg">{k}</dt>
+                <dd className="text-fg-soft">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <Window title="terminal" className="reveal self-start">
+          <pre className="code p-6 text-fg/85">
+            <code>{cmds}</code>
+          </pre>
+        </Window>
       </div>
-      <figure className="cta__pic reveal">
-        <img src="/img/oxwich.jpg" width={933} height={1400} alt="An open stone gateway at Oxwich Castle with no gate in it, a gravel path running through" loading="lazy" />
-        <figcaption>Oxwich Castle. Still a gateway; nothing in it closes.</figcaption>
-      </figure>
-    </section>
+    </Block>
   )
 }

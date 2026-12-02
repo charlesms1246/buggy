@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { size } from 'viem'
 import deployments from '../data/deployments.testnet.json'
 import { mainnet, precompiles } from '../lib/chains'
+import { Block } from '../ui/ui'
 
 // Counted with `forge test --list` in the contracts project.
 const CONTRACT_TESTS = 71
@@ -27,24 +28,21 @@ export function Stats() {
     { n: String(CONTRACT_TESTS), what: 'contract tests in the kit' },
     { n: String(contracts), what: 'contracts deployed on testnet' },
     {
-      n: bytes === null ? '…' : bytes === 'error' ? 'no answer' : `${bytes} bytes`,
-      what: bytes === 'error' ? 'mainnet RPC unreachable right now' : 'returned by mainnet pqcVerify, read live just now',
+      n: bytes === null ? '…' : bytes === 'error' ? '—' : String(bytes),
+      what: bytes === 'error' ? 'mainnet RPC unreachable right now' : 'bytes returned by mainnet pqcVerify, read live just now',
     },
   ]
 
   return (
-    <section className="stats" aria-labelledby="stats-h">
-      <h2 id="stats-h" className="sr-only">
-        The project in numbers
-      </h2>
-      <dl className="stats__list">
-        {items.map((i) => (
-          <div key={i.what} className="stats__item">
-            <dt>{i.what}</dt>
-            <dd>{i.n}</dd>
+    <Block label="The project in numbers" tight>
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-5 lg:divide-x lg:divide-border">
+        {items.map((i, k) => (
+          <div key={i.what} className={`flex flex-col-reverse justify-end ${k === 0 ? 'lg:pr-8' : 'lg:px-8'}`}>
+            <dt className="mt-3 text-sm leading-relaxed text-fg-soft">{i.what}</dt>
+            <dd className="hero-num text-4xl lg:text-5xl">{i.n}</dd>
           </div>
         ))}
       </dl>
-    </section>
+    </Block>
   )
 }

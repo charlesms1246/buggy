@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { parseAbi, type Address } from 'viem'
 import { testnet } from '../lib/chains'
 import { deployments } from '../lib/deployments'
+import { Chip } from '../ui/ui'
 
 const abi = parseAbi(['function probe() view returns (bool pqcVerify, bool pqcKeyStatus, bool prism, bool aiRisk, bool aiAnomaly)'])
 const names = ['pqcVerify', 'pqcKeyStatus', 'prism', 'aiRisk', 'aiAnomaly']
@@ -18,16 +19,16 @@ export function ProbeCard() {
   }, [])
 
   return (
-    <div className="frag frag--list" data-ui>
-      <p className="frag__title">probe() on testnet 9800, read live</p>
-      <ul>
+    <div className="p-6 lg:p-8">
+      <p className="label">probe() on testnet 9800, read live</p>
+      <ul className="mt-3 divide-y divide-border">
         {names.map((n, i) => (
-          <li key={n}>
-            <span>{n}</span>
+          <li key={n} className="flex items-center justify-between py-2.5 text-sm">
+            <span className="num">{n}</span>
             {result ? (
-              <b className={result[i] ? 'on' : 'off'}>{String(result[i])}</b>
+              <Chip tone={result[i] ? 'good' : 'wait'}>{result[i] ? 'answers' : 'off'}</Chip>
             ) : (
-              <b>{failed ? 'unreachable' : '…'}</b>
+              <span className="text-fg-soft">{failed ? 'unreachable' : '…'}</span>
             )}
           </li>
         ))}

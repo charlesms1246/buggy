@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { parseAbiItem, type Address, type Hex } from 'viem'
 import { short, testnet } from '../lib/chains'
 import { deployments, txUrl } from '../lib/deployments'
+import { Block, Chip, FeatureHead, Window } from '../ui/ui'
 
 const attested = parseAbiItem(
   'event Attested(uint256 indexed id, address indexed target, address indexed attester, bytes32 codehash, bytes32 reportHash, bool passed)',
@@ -50,65 +51,65 @@ export function Attestations() {
           : `${rows.length} attestation${rows.length === 1 ? '' : 's'}, newest first, read live from testnet.`
 
   return (
-    <section className="attest" id="attestations" aria-labelledby="attest-h">
-      <div className="attest__intro">
-        <h2 id="attest-h">Attested contracts</h2>
-        <p>
-          Each entry records a portcheck result for one contract, pass or fail, signed by an attester whose ML-DSA-87 key
-          is registered and proven on chain. Anyone with a proven key can attest, so read who signed. The signature is checked through FailClosedPQ, so on a chain without the precompile the
-          registry refuses to write rather than recording an unchecked pass.
-        </p>
-        <p className="attest__status" aria-live="polite">
+    <Block id="attestations" label="Attestations">
+      <FeatureHead
+        first="Attestations"
+        second="who vouched, for which code"
+        body="Each entry records a portcheck result for one contract, pass or fail, pinned to its code hash and signed by an attester whose ML-DSA-87 key is registered and proven on chain. The signature is checked through FailClosedPQ, so on a chain without the precompile the registry refuses to write rather than recording an unchecked pass."
+      />
+      <Window title={registry ? `Attestations ${short(registry, 8, 6)} · Attested events` : 'Attestations'} className="reveal mt-12">
+        <p className="border-b border-border px-5 py-3 text-sm text-fg-soft" aria-live="polite">
           {status}
         </p>
-        {registry && <p className="attest__addr">Registry {short(registry, 8, 6)}</p>}
-        <figure className="attest__seal">
-          <img src="/img/seal.jpg" width={1093} height={1100} alt="A small almond-shaped medieval bronze seal matrix with a carved scene and inscription" loading="lazy" />
-          <figcaption>A seal says who vouched, and for exactly which document.</figcaption>
-        </figure>
-      </div>
-      <div className="attest__table reveal" data-ui>
-        <table>
-          <caption className="sr-only">Attested events</caption>
-          <thead>
-            <tr>
-              <th scope="col">Target</th>
-              <th scope="col">Code hash</th>
-              <th scope="col">Report</th>
-              <th scope="col">Result</th>
-              <th scope="col">Attester</th>
-              <th scope="col">Block</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows && rows.length > 0 ? (
-              rows.map((r, i) => (
-                <tr key={r.tx + r.reportHash} className={isCurrent(rows, i) ? undefined : 'attest__old'}>
-                  <td>
-                    <a href={txUrl(r.tx)} target="_blank" rel="noreferrer">
-                      {short(r.target)}
-                    </a>
-                  </td>
-                  <td>{short(r.codehash, 8, 4)}</td>
-                  <td title={r.reportHash}>{short(r.reportHash, 8, 4)}</td>
-                  <td>
-                    <span className={r.passed ? 'on' : 'off'}>{r.passed ? 'passed' : 'failed'}</span>
-                    <small>{isCurrent(rows, i) ? 'current' : 'superseded'}</small>
-                  </td>
-                  <td>{short(r.attester)}</td>
-                  <td className="tnum">{r.block.toString()}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={6} className="attest__empty">
-                  {status}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[44rem] text-left text-sm">
+            <caption className="sr-only">Attested events</caption>
+            <thead>
+              <tr className="border-b border-border">
+                {['Target', 'Code hash', 'Report', 'Result', 'Attester', 'Block'].map((h) => (
+                  <th key={h} scope="col" className="label px-5 py-3">
+                    {h}
+                  </th>
+                ))}
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {rows && rows.length > 0 ? (
+                rows.map((r, i) => {
+                  const current = isCurrent(rows, i)
+                  return (
+                    <tr key={r.tx + r.reportHash} className={current ? undefined : 'text-fg-soft'}>
+                      <td className="px-5 py-4">
+                        <a href={txUrl(r.tx)} target="_blank" rel="noreferrer" className="num underline decoration-fg/20 underline-offset-4 hover:decoration-accent">
+                          {short(r.target)}
+                        </a>
+                      </td>
+                      <td className="num px-5 py-4">{short(r.codehash, 8, 4)}</td>
+                      <td className="num px-5 py-4" title={r.reportHash}>
+                        {short(r.reportHash, 8, 4)}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="flex items-center gap-2">
+                          <Chip tone={r.passed ? (current ? 'good' : 'wait') : 'bad'}>{r.passed ? 'passed' : 'failed'}</Chip>
+                          <span className="text-xs text-fg-soft">{current ? 'current' : 'superseded'}</span>
+                        </span>
+                      </td>
+                      <td className="num px-5 py-4">{short(r.attester)}</td>
+                      <td className="num px-5 py-4">{r.block.toString()}</td>
+                    </tr>
+                  )
+                })
+              ) : (
+                <tr>
+                  <td colSpan={6} className="px-5 py-6 text-fg-soft">
+                    {status}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Window>
+    </Block>
   )
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { decodeFunctionData, formatEther, parseAbi, parseEventLogs, size, type Hex } from 'viem'
 import { short, testnet } from '../lib/chains'
 import { deployments, txByLabel } from '../lib/deployments'
+import { Rows } from '../ui/Rows'
+import { Chip } from '../ui/ui'
 import { TxLink } from './TxLink'
 
 const abi = parseAbi([
@@ -44,39 +46,61 @@ async function readSignatureCheck() {
   return { valid, forged }
 }
 
+function Wait({ v, text }: { v: unknown; text?: string }) {
+  return <p className="py-3 text-sm text-fg-soft">{text ?? pending(v)}</p>
+}
+
 export function QGuardCard() {
   const run = useRead(readExecution)
   const check = useRead(readSignatureCheck)
-  const answer = (v: Hex) => (
-    <dd className={v === '0x1626ba7e' ? 'on' : 'off'}>
-      {v} {v === '0x1626ba7e' ? 'valid' : 'invalid'}
-    </dd>
-  )
+  const answer = (v: Hex): [string, string, 'good' | 'bad'] => [v, v === '0x1626ba7e' ? 'valid' : 'invalid', v === '0x1626ba7e' ? 'good' : 'bad']
   return (
-    <div className="frag frag--sign" data-ui>
-      <p className="frag__title">A signed call that ran on testnet</p>
-      {run ? (
-        <dl>
-          <dt>to</dt><dd title={run.to}>{short(run.to)}</dd>
-          <dt>value</dt><dd>{formatEther(run.value)} QOR</dd>
-          <dt>data</dt><dd>{size(run.data) === 0 ? 'empty' : `${size(run.data)} bytes`}</dd>
-          <dt>nonce</dt><dd className="tnum">{run.nonce.toString()}</dd>
-          <dt>deadline</dt><dd>{new Date(Number(run.deadline) * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
-          <dt>signature</dt><dd>ML-DSA-87, {size(run.signature).toLocaleString('en-US')} bytes</dd>
-        </dl>
-      ) : (
-        <p className="frag__wait">{pending(run)}</p>
-      )}
-      <p className="frag__title">isValidSignature, called just now</p>
-      {check && check !== 'absent' ? (
-        <dl aria-live="polite">
-          <dt>signed</dt>{answer(check.valid)}
-          <dt>forged</dt>{answer(check.forged)}
-        </dl>
-      ) : (
-        <p className="frag__wait">{check === 'absent' ? 'No stored signature yet.' : pending(check)}</p>
-      )}
-      <TxLink label={EXECUTED} className="frag__btn">View the transaction</TxLink>
+    <div className="grid divide-y divide-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      <div className="p-6 lg:p-8">
+        <p className="label">A signed call that ran on testnet</p>
+        {run ? (
+          <Rows
+            className="mt-3"
+            rows={[
+              ['to', <span key="to" title={run.to}>{short(run.to)}</span>],
+              ['value', `${formatEther(run.value)} QOR`],
+              ['data', size(run.data) === 0 ? 'empty' : `${size(run.data)} bytes`],
+              ['nonce', run.nonce.toString()],
+              ['deadline', `${new Date(Number(run.deadline) * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC`],
+              ['signature', `ML-DSA-87, ${size(run.signature).toLocaleString('en-US')} bytes`],
+            ]}
+          />
+        ) : (
+          <Wait v={run} />
+        )}
+        <TxLink label={EXECUTED} className="mt-4">
+          View the transaction
+        </TxLink>
+      </div>
+      <div className="p-6 lg:p-8" aria-live="polite">
+        <p className="label">isValidSignature (ERC-1271), called just now</p>
+        {check && check !== 'absent' ? (
+          <div className="mt-3 space-y-3">
+            {([['ML-DSA-87 signed', check.valid], ['forged', check.forged]] as const).map(([k, v]) => {
+              const [code, word, tone] = answer(v)
+              return (
+                <div key={k} className="flex items-center justify-between gap-4 rounded-2xl bg-raised px-4 py-4">
+                  <span className="text-sm text-fg-soft">{k}</span>
+                  <span className="flex items-center gap-3">
+                    <span className="num text-sm">{code}</span>
+                    <Chip tone={tone}>{word}</Chip>
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <Wait v={check} text={check === 'absent' ? 'No stored signature yet.' : undefined} />
+        )}
+        <p className="mt-4 text-sm leading-relaxed text-fg-soft">
+          The hash and both signatures were recorded by the demo; your browser asks the deployed QGuard to check them now.
+        </p>
+      </div>
     </div>
   )
 }
@@ -122,32 +146,41 @@ function fromNow(seconds: number) {
 export function PortcullisCard() {
   const data = useRead(readGrants)
   return (
-    <div className="frag frag--allow" data-ui>
-      <p className="frag__title">Grants made on testnet</p>
+    <div className="p-6 lg:p-8">
+      <p className="label">Grants made on testnet</p>
       {data ? (
         <>
-          {data.rows.map((g) => (
-            <div key={g.label} className="allow">
-              <span>cap {formatEther(g.amount)} {data.symbol}</span>
-              <span title={g.spender}>spender {short(g.spender)}</span>
-              <span>
-                {g.after === LOCKED && txByLabel(LOCKED)
-                  ? `expiry was ${new Date(g.expiration * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC, revoked first by lockdown`
-                  : fromNow(g.expiration)}
-              </span>
-              <TxLink label={g.label}>Grant</TxLink>
-              <TxLink label={g.after}>{g.afterText}</TxLink>
-              {g.after === LOCKED && (
-                <TxLink label={PULL_AFTER}>{`Next pull refused: ${txByLabel(PULL_AFTER)?.reason ?? 'reverted'}`}</TxLink>
-              )}
-            </div>
-          ))}
-          <p className="frag__wait">
-            Allowance left for the latest spender, read just now: {formatEther(data.left)} {data.symbol}
-          </p>
+          <ul className="mt-3 divide-y divide-border">
+            {data.rows.map((g) => (
+              <li key={g.label} className="grid gap-3 py-4 lg:grid-cols-[1fr_1fr_1.4fr] lg:items-center">
+                <span className="hero-num text-2xl">
+                  {formatEther(g.amount)} <span className="text-base font-medium text-fg-soft">{data.symbol} cap</span>
+                </span>
+                <span className="text-sm text-fg-soft" title={g.spender}>
+                  spender <span className="num text-fg">{short(g.spender)}</span>
+                  <span className="block">
+                    {g.after === LOCKED && txByLabel(LOCKED)
+                      ? `expiry was ${new Date(g.expiration * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC, revoked first by lockdown`
+                      : fromNow(g.expiration)}
+                  </span>
+                </span>
+                <span className="flex flex-col items-start gap-1">
+                  <TxLink label={g.label}>Grant</TxLink>
+                  <TxLink label={g.after}>{g.afterText}</TxLink>
+                  {g.after === LOCKED && <TxLink label={PULL_AFTER}>{`Next pull refused: ${txByLabel(PULL_AFTER)?.reason ?? 'reverted'}`}</TxLink>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex items-center justify-between gap-4 rounded-2xl bg-raised px-4 py-4">
+            <span className="text-sm text-fg-soft">Allowance left for the latest spender, read just now</span>
+            <span className="num shrink-0 whitespace-nowrap text-lg">
+              {formatEther(data.left)} {data.symbol}
+            </span>
+          </div>
         </>
       ) : (
-        <p className="frag__wait">{pending(data)}</p>
+        <Wait v={data} />
       )}
     </div>
   )

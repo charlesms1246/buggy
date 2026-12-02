@@ -159,7 +159,8 @@ Built with these open-source projects:
 - [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) (MIT), the ML-DSA backend of `@qorechain/pqc`
 - [viem](https://viem.sh) (MIT): EVM calls in the CLI, demo and website
 - [React](https://react.dev) and [Vite](https://vite.dev) (MIT): the website; [tsx](https://github.com/privatenumber/tsx) and TypeScript for the scripts
-- Photographs on the website are CC0 from Wikimedia Commons: "Portcullis Bootham Bar York Oct25" by Malcolmxl5, "Oxwich Castle Gate" by TeleD, "Metal Door Lock" by Earl Butlin, and "Almond-Shaped Seal" (Cleveland Museum of Art)
+- [Tailwind CSS](https://tailwindcss.com) (MIT) and the [Montserrat](https://github.com/JulietaUla/Montserrat) typeface (SIL OFL 1.1, self-hosted via Fontsource): the website
+- The website's design system (tokens, window frames, section nav, gradient reveal) is ported from [glade](https://github.com/charlesms1246/glade), by the same author
 
 ## License
 MIT

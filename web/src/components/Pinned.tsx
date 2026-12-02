@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Block, FeatureHead, Window } from '../ui/ui'
+import { cn, REPO } from '../ui/cls'
 
 const head = `$ portcheck test contracts \\
     --match-contract PortcheckTest`
@@ -67,11 +69,11 @@ exit 1`,
 export function Pinned() {
   const [active, setActive] = useState(0)
   // Below 1100px the terminal sits under the steps instead of beside them, so it shows every step at once.
-  const [stacked, setStacked] = useState(() => window.matchMedia('(max-width: 1100px)').matches)
+  const [stacked, setStacked] = useState(() => window.matchMedia('(max-width: 1023px)').matches)
   const refs = useRef<(HTMLDivElement | null)[]>([])
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1100px)')
+    const mq = window.matchMedia('(max-width: 1023px)')
     const onChange = () => setStacked(mq.matches)
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
@@ -89,31 +91,39 @@ export function Pinned() {
   }, [])
 
   return (
-    <section className="pinned" id="portcheck" aria-labelledby="pc-h">
-      <div className="pinned__text">
-        <h2 id="pc-h">How portcheck finds it</h2>
-        {steps.map((s, i) => (
-          <div
-            key={s.say}
-            className={`pinned__step ${i === active ? 'is-active' : ''}`}
-            data-i={i}
-            ref={(el) => {
-              refs.current[i] = el
-            }}
-          >
-            <p className="pinned__say">{s.say}</p>
-            <p className="pinned__sub">{s.sub}</p>
-          </div>
-        ))}
+    <Block id="portcheck" label="portcheck">
+      <FeatureHead
+        first="portcheck"
+        second="find it before you port"
+        body="A command line tool that runs your Foundry tests twice, the second time with every QoreChain precompile mock switched off, and fails the build on every gate that silently opens."
+        href={`${REPO}/tree/main/cli`}
+        cta="Read the CLI"
+      />
+      <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+        <div>
+          {steps.map((s, i) => (
+            <div
+              key={s.say}
+              data-i={i}
+              ref={(el) => {
+                refs.current[i] = el
+              }}
+              className={cn('border-l-2 py-6 pl-6 transition-colors lg:py-[18vh]', i === active ? 'border-accent' : 'border-border')}
+            >
+              <p className={cn('headline transition-colors', i === active ? 'text-fg' : 'text-fg-soft')}>{s.say}</p>
+              <p className="mt-3 max-w-md text-[15px] leading-relaxed text-fg-soft">{s.sub}</p>
+            </div>
+          ))}
+        </div>
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <Window title={`portcheck · ${stacked ? 'all steps' : steps[active].label}`}>
+            <pre className="code max-h-[70vh] overflow-auto p-6 text-fg/85" aria-live="polite">
+              <code>{`${head}\n\n${stacked ? steps.map((x) => `# ${x.label}\n${x.out}`).join('\n\n') : steps[active].out}`}</code>
+            </pre>
+          </Window>
+          <p className="mt-3 text-sm text-fg-soft">The same suite, testnet profile then mainnet profile. Output from the demo vaults.</p>
+        </div>
       </div>
-      <div className="pinned__stage">
-        <figure>
-          <pre className="frag frag--code frag--term pinned__term" data-ui aria-live="polite">
-            <code>{`${head}\n\n${stacked ? steps.map((x) => `# ${x.label}\n${x.out}`).join('\n\n') : steps[active].out}`}</code>
-          </pre>
-          <figcaption className="fig fig--on-stage">fig. 4 — the same suite, testnet profile then mainnet profile</figcaption>
-        </figure>
-      </div>
-    </section>
+    </Block>
   )
 }
