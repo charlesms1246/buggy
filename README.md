@@ -33,7 +33,7 @@ Buggy is a kit that closes that gap, shown end to end with real transactions on 
 3. [Architecture](#architecture)
 4. [Try it live](#try-it-live)
 5. [How each module works](#how-each-module-works)
-6. [Proof on testnet](#proof-on-testnet)
+6. [Proof on testnet](#proof-on-testnet) (and [for jurors](#for-jurors-the-solidity-pqc-features))
 7. [Run it yourself](#run-it-yourself)
 8. [Security audit](#security-audit)
 9. [Built with AI](#built-with-ai)
@@ -261,6 +261,15 @@ Both registered ML-DSA-87 keys with proof of possession, and sent every EVM tran
 | GuardedVaultLive (on the live verifier) | `0xdc871dce3f132684d4ff63867c4755063c2e7705` |
 
 </details>
+
+### For jurors: the Solidity PQC features
+
+The fest checks *Solidity PQC signature check* and *Solidity PQC key status* by hand, not automatically. Here is where each one is used.
+
+| Feature | In the code | On testnet |
+|---|---|---|
+| Signature check (`pqcVerify`, `0x…0a01`) | [`FailClosedPQ.sol` L9, L56–L60](contracts/src/FailClosedPQ.sol#L9-L60), called from [`QGuard.sol` L48](contracts/src/QGuard.sol#L48), [`Attestations.sol` L54](contracts/src/Attestations.sol#L54) and [`GuardedVault.sol` L26](contracts/src/demo/GuardedVault.sol#L26) | QGuard signed transfer [`0x9434029c…a1fe49`](https://explore.qore.network/tx/0x9434029cc6e4adb846d08b4c2ccaddfc54d1946ab5514364848bfd54f5a1fe49?network=testnet); GuardedVaultLive valid signature [`0x5640d328…b10132`](https://explore.qore.network/tx/0x5640d328f2cee8b4d9ef7c206570a5277812d01f265756f64d4891fdecb10132?network=testnet) and forged one [`0x59076a99…317689`](https://explore.qore.network/tx/0x59076a99ae896aef485644479e0ed47565e458113d6e352577628af8dd317689?network=testnet) |
+| Key status (`pqcKeyStatus`, `0x…0a02`) | [`FailClosedPQ.sol` L10, L65–L67](contracts/src/FailClosedPQ.sol#L10-L67) (`requireProvenKey`), called from [`QGuard.sol` L49](contracts/src/QGuard.sol#L49) and [`Attestations.sol` L53](contracts/src/Attestations.sol#L53) | Every QGuard execution and the attestation [`0x9a08e963…f83cd0`](https://explore.qore.network/tx/0x9a08e963d32ff5eb086fdf1721a5e7a318e5034ca02dff30debc737c30f83cd0?network=testnet) read the signer's key and `possessionProven` first |
 
 ### Exploit, then fix
 
