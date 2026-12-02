@@ -1,0 +1,167 @@
+{
+  "chainId": 9800,
+  "explorer": "https://explore.qore.network",
+  "deployer": "0xa72bc9f4B19c83681d4F920Ad6d55949E027Ec7D",
+  "deployBlock": 11161079,
+  "contracts": {
+    "CapabilityProbe": "0x78aed1fa90532eaed66ea036cc50544ab1fefc69",
+    "Attestations": "0xc3e812ffe44b0e991c6c8e0a332b7e75335d00ed",
+    "QGuard": "0x86796b95189ef45bd8d6868284a5e6579b8deb0f",
+    "Portcullis": "0xda25085ce24a09ddbfe7bb4e09a280bb75f2eae2",
+    "NaiveVault": "0x5ddb940f46b6a7ab02a564682c0dd1a7b93a72e3",
+    "GuardedVault": "0x80119bad22b3f7ae90f54b2de0c2680397424e3e",
+    "DemoToken": "0x7482890a5c2d1e7deffe2d8e82084b18ee873b0d"
+  },
+  "txs": [
+    {
+      "step": "deploy",
+      "label": "Deploy CapabilityProbe",
+      "hash": "0x73692e3301ba30aaccd2026c494d03653dacb422e277d1730afaa6ff14dca115",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy Attestations",
+      "hash": "0x2a99363d6405b8fc9288f43b77dc3deae15ff5e5ba76b1284881604aa6058d40",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy QGuard",
+      "hash": "0x620998d3ae9dff7fcfc4116b258b3b29ac563d24b4f1d6a7f11aedebe121cf0c",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy Portcullis",
+      "hash": "0x06b0ae0a40928d58cfdc69d064ae292a351d4905bd658c3fa8a5a2f2cd1165ca",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy NaiveVault",
+      "hash": "0xb6d0081345d3c6127d341102c87a9ddf4e6dfaa6c9a8a7e6cb2e4dc358d4a5b6",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy GuardedVault",
+      "hash": "0x324545b0185915718e5abcb3e07d5cec12bad713ed6bbdd46ea2aeb473d4ab93",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy DemoToken",
+      "hash": "0xaf04ca150c487e68e854edac3289aa08b57c0a104e0dc0a364ea712d0a5d0920",
+      "outcome": "success"
+    },
+    {
+      "step": "exploit-portcheck",
+      "label": "Fund NaiveVault",
+      "hash": "0x4af23aac7c994b6b00758e9e175707cf56986ae1001fba018505b90702d6bc85",
+      "outcome": "success"
+    },
+    {
+      "step": "exploit-portcheck",
+      "label": "Fund GuardedVault",
+      "hash": "0xd26c227be4a32d25baf7ace2016cf06c478cdc7b1611e5718ab34aea1df7ff61",
+      "outcome": "success"
+    },
+    {
+      "step": "exploit-portcheck",
+      "label": "NaiveVault drained with a garbage signature",
+      "hash": "0x0d93cf36bc5d769d71cb43ee93d8679b90e3c6afa68d12109b425f4045c2b893",
+      "outcome": "success"
+    },
+    {
+      "step": "exploit-portcheck",
+      "label": "GuardedVault refuses the same call (PrecompileInactive)",
+      "hash": "0xa23304dbaa2aabfac3e801b16f37fe92d3e48e507f207042f4a09900daee832a",
+      "outcome": "reverted"
+    },
+    {
+      "step": "qguard",
+      "label": "Fund QGuard",
+      "hash": "0xe29198a3f22318623fcfb3cf4222a34909eed8ad55538bfa09a7d8ddbcfb7a0f",
+      "outcome": "success"
+    },
+    {
+      "step": "qguard",
+      "label": "QGuard refuses a forged ML-DSA signature despite a valid classical sender",
+      "hash": "0x880d6446fdd7d0bdd168045c77f2317e5984fa9fcc5cdd89107f33c35d97b325",
+      "outcome": "reverted"
+    },
+    {
+      "step": "qguard",
+      "label": "QGuard executes an ML-DSA-87 signed transfer",
+      "hash": "0x9434029cc6e4adb846d08b4c2ccaddfc54d1946ab5514364848bfd54f5a1fe49",
+      "outcome": "success"
+    },
+    {
+      "step": "qguard",
+      "label": "QGuard refuses a replayed signature",
+      "hash": "0x0cf8c4025ecf58a5f50167f92467fa23107ce872337fb1224fecf255ab715164",
+      "outcome": "reverted"
+    },
+    {
+      "step": "portcullis",
+      "label": "Mint demo tokens to the owner",
+      "hash": "0x17ed7fe84c05fd8721b736f0417c46da9b289ddc869a1240e39898731edd0698",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Owner makes a plain unlimited approval",
+      "hash": "0x711bd5ed75d363f1c2a995b907dae752bcb9dd587a6390817e7cdebda3bdd907",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Spender pulls tokens after the owner's window closed",
+      "hash": "0x503438f04b2dde299cee2d421166ba6f27d30001b6e1c41299e2fcbfc35a9e78",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Owner revokes the plain approval",
+      "hash": "0x37bfd05c6ad6cfa7e1cc3fa0b2da5e74ca0289df714a304dc07d3a655ae98eb7",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Owner approves Portcullis on the token",
+      "hash": "0x2f0526e0721e04d6d4613018fbb6f29efab7c115c60693048e05340d71a1aa9e",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Owner grants 100 tokens for 180 seconds",
+      "hash": "0x00e97dca5371cc046c84feb699999234a8c91576b6205b1f5b6419e2d5d9eeff",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Portcullis refuses a pull above the cap",
+      "hash": "0x6eaf1de26cf7d2e8ba495fbec5652367b288e4c1e1ec9347f313dbab415dbf5d",
+      "outcome": "reverted"
+    },
+    {
+      "step": "portcullis",
+      "label": "Spender pulls within cap and time",
+      "hash": "0x5a76092ecacb58a5136c74d67e35b83d512602f28ff6e4fa85ffbeb507c89cb8",
+      "outcome": "success"
+    },
+    {
+      "step": "portcullis",
+      "label": "Portcullis refuses a pull after expiry",
+      "hash": "0x30a92bdee9c9f0944d42f966c6f334c08435c0cb08515c02af5f404c699e4c82",
+      "outcome": "reverted"
+    },
+    {
+      "step": "attest",
+      "label": "ML-DSA signed attestation for GuardedVault",
+      "hash": "0x598eb33111c35b19910b9fac6cce4dc69a1ddd16316906e9300bbd29eac3a002",
+      "outcome": "success"
+    }
+  ]
+}
