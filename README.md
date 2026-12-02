@@ -51,12 +51,12 @@ The vaults are wired to `0x…0b01`, a precompile that is inactive on diana, to 
 | Portcullis refuses a pull above the cap | [`0x6eaf1de2…5dbf5d`](https://explore.qore.network/tx/0x6eaf1de26cf7d2e8ba495fbec5652367b288e4c1e1ec9347f313dbab415dbf5d?network=testnet) | reverted `InsufficientAllowance` |
 | Spender pulls within cap and time | [`0x5a76092e…c89cb8`](https://explore.qore.network/tx/0x5a76092ecacb58a5136c74d67e35b83d512602f28ff6e4fa85ffbeb507c89cb8?network=testnet) | success |
 | Portcullis refuses a pull after expiry | [`0x30a92bde…9e4c82`](https://explore.qore.network/tx/0x30a92bdee9c9f0944d42f966c6f334c08435c0cb08515c02af5f404c699e4c82?network=testnet) | reverted `AllowanceExpired` |
-| ML-DSA-signed attestation for GuardedVault | [`0x598eb331…c3a002`](https://explore.qore.network/tx/0x598eb33111c35b19910b9fac6cce4dc69a1ddd16316906e9300bbd29eac3a002?network=testnet) | success |
+| ML-DSA-signed attestation for GuardedVault | [`0x90f50e25…afe1db`](https://explore.qore.network/tx/0x90f50e252009baae5d02347548f7185f723188d6f109a127049983ef30afe1db?network=testnet) | success |
 
 The explorer may label EVM-reverted transactions as successful; check the receipt `status` over JSON-RPC (`cast receipt <hash> status --rpc-url https://evm-testnet.qore.host`) to confirm a revert.
 
 All 25 demo transactions, including deployments and funding, are in [`demo/deployments.testnet.json`](demo/deployments.testnet.json).
-The attested `reportHash` `0xd2d6e4051b4d3c78b006e62045830a0898628207939baf71177c46db90707392` is the keccak256 of
+The attested `reportHash` `0xbe54c1e97dedf74bcf12d129f8eabb171adadf91d054f297140749a45199f766` is the keccak256 of
 [`demo/report.guarded.json`](demo/report.guarded.json); regenerate it with `portcheck report` (below).
 
 ## How it works
@@ -98,7 +98,7 @@ with mocks on the six QoreChain precompile addresses disabled. A negative test t
 Requires Node 22+ and Foundry.
 
 ```sh
-cd contracts && forge build && forge test          # 62 tests
+cd contracts && forge build && forge test          # 70 tests
 cd ../cli && npm ci && npm run build && npm test
 cd ../demo && npm ci
 cp .env.example .env    # two throwaway testnet mnemonics; fund both from the testnet faucet

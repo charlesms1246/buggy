@@ -4,7 +4,7 @@ import deployments from '../data/deployments.testnet.json'
 import { mainnet, precompiles } from '../lib/chains'
 
 // Counted with `forge test --list` in the contracts project.
-const CONTRACT_TESTS = 62
+const CONTRACT_TESTS = 70
 
 const txs = deployments.txs
 const reverts = txs.filter((t) => t.outcome === 'reverted').length
