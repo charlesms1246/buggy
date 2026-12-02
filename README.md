@@ -355,7 +355,7 @@ The kit went through both stages of the QoreChain AI Smart Contract Auditor (QCA
 
 [`docs/AUDIT.md`](docs/AUDIT.md) maps every finding to its resolution: either a regression test in [`contracts/test/AuditRegression.t.sol`](contracts/test/AuditRegression.t.sol) or a stated design reason. No finding was confirmed, so the deployed contracts are unchanged.
 
-An internal security review of the contracts (manual review, proof-of-concept and fuzz tests) found no critical or high issues. Its one medium (QGuard gas griefing) and three lows are listed under [Limits](#limits); fixing them would change QGuard's signed message and need a redeploy, so for this release they are documented rather than patched.
+An internal security review of the contracts by an AI checker session (code review, proof-of-concept and fuzz tests) found no critical or high issues. Its one medium (QGuard gas griefing) and three lows are listed under [Limits](#limits). Patching the contracts would mean redeploying them and re-attesting, and the medium also changes QGuard's signed message, so for this release they are documented rather than patched.
 
 ---
 
@@ -368,13 +368,13 @@ Built by one developer, Charles M S, working with Claude Code agents. An orchest
 ## Limits
 
 - QGuard and Portcullis are opt-in: they protect accounts that adopt them, not the whole EVM lane.
-- QGuard's owner must hold the ML-DSA secret to authorise each call. The signature does not bind gas.
+- QGuard's owner must hold the ML-DSA secret to authorise each call.
 - The Foundry tests use a stand-in verifier for the precompiles, because Foundry's EVM has none. Real ML-DSA-87 verification is exercised on testnet by the transactions above.
 - portcheck finds bypasses only where negative tests exist, and a bare `vm.expectRevert()` on an unfunded gate can still read `PASS_BOTH`: fund the contract under test and expect specific errors. Reports depend on the forge version (the attested one used forge 1.7.1). `scan` results are candidates, not findings.
 - Portcullis keeps a grant inside the owner's window only if its expiry is no later than the window's end; closing the window early does not revoke it (use `lockdown`). The owner's one-time token approval to Portcullis itself is unlimited, as with Permit2.
 - QGuard's signature does not bind gas, and anyone may submit it. With a target that tolerates failing sub-calls, a submitter can pick just enough gas for the call to succeed while the target skips its work; the nonce is then used up and the signature cannot be replayed. Don't sign calls to such targets. There is no explicit cancel: a signature whose call fails stays usable until its deadline, so keep deadlines short. To cancel a pending signature, sign and execute a no-op, which moves the nonce on.
 - Only fund a QGuard whose owner has a proven ML-DSA-87 key on that chain; the constructor does not check it.
-- Portcullis is for ERC-20 tokens only (never make it an NFT operator), and re-approving does not claw back what was already spent.
+- Portcullis is for ERC-20 tokens only (never make it an NFT operator). When re-approving, a spender can still use the old cap just before the new one lands, and so receive up to both.
 - An attestation pins a contract's code hash, which does not change when a proxy is upgraded.
 
 Further findings from this review are being disclosed privately to the QoreChain team.
