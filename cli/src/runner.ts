@@ -103,7 +103,9 @@ export function exitCode(run: Pick<TestRun, "summary" | "profiled">): number {
 function forgeTest(root: string, matchContract?: string): { results: Map<string, Map<string, Outcome>>; stdout: string } {
   const args = ["test", "--json", "--fuzz-seed", "0x1"];
   if (matchContract) args.push("--match-contract", matchContract);
-  const run = spawnSync("forge", args, { cwd: root, encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
+  // The project's tests still run as code on this machine: switch off ffi and file access so a test cannot run commands.
+  const env = { ...process.env, FOUNDRY_FFI: "false", FOUNDRY_FS_PERMISSIONS: "[]" };
+  const run = spawnSync("forge", args, { cwd: root, encoding: "utf8", maxBuffer: 512 * 1024 * 1024, env });
   if (run.error) throw new Error(`could not run forge: ${run.error.message}`);
   try {
     return { results: parseForge(run.stdout), stdout: run.stdout };

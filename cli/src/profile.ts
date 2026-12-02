@@ -93,7 +93,8 @@ export function applyMainnetProfile(root: string): { rewrites: number; warnings:
     if (/\bdeployCodeTo\s*\(/.test(sources[i])) warnings.push(`${rel}: deployCodeTo is not neutralised`);
     if (/\bcreate(?:Select)?Fork\s*\(/.test(sources[i])) warnings.push(`${rel}: fork tests are not profiled`);
   });
-  writeFileSync(join(root, HELPER_FILE), HELPER_SOURCE);
+  // "wx" refuses to follow a symlink a project might ship under the helper's name.
+  writeFileSync(join(root, HELPER_FILE), HELPER_SOURCE, { flag: "wx" });
   if (rewrites === 0) {
     warnings.push("no mock cheatcodes found: both profiles run identically, so a pass says nothing about mainnet");
   }
