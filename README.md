@@ -141,8 +141,8 @@ web/        project website (Vite + React)
 
 ## Security audit
 The kit went through the two-stage QCAI audit (QoreChain AI Smart Contract Auditor). Reports are in [`docs/audit/`](docs/audit/).
-[`docs/AUDIT.md`](docs/AUDIT.md) maps every finding to its resolution: a regression test or a stated design reason in
-[`contracts/test/AuditRegression.t.sol`](contracts/test/AuditRegression.t.sol). No finding was confirmed, so the deployed contracts are unchanged.
+[`docs/AUDIT.md`](docs/AUDIT.md) maps every finding to its resolution: a regression test in
+[`contracts/test/AuditRegression.t.sol`](contracts/test/AuditRegression.t.sol), or a stated design reason. No finding was confirmed, so the deployed contracts are unchanged.
 
 ## Built with AI
 
