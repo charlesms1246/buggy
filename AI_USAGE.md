@@ -18,7 +18,7 @@ The build ran as six Claude Code sessions in parallel, each with its own role (t
 
 - **Orchestrator.** Read the planning documents, wrote a build spec with shared byte layouts and ownership, handed out work, and was the only session allowed to commit. It integrated everything and kept a running log of decisions and errors.
 - **Three builder sessions.** Split by area: contracts and tests; the portcheck CLI; the testnet demo scripts; the website. Work moved between them as areas finished.
-- **Two checker sessions.** Never wrote product code. Each change was sent to a checker with a request to try to break it: rerun the tests, replay transactions against the chain, compare every claim on the site with a receipt or an `eth_call`, and test layouts from 320 px phones to 1920 px screens. Work was sent to a checker before or just after it was committed, and confirmed findings were fixed in follow-up changes.
+- **Two checker sessions.** Never wrote product code. Changes were sent to a checker with a request to try to break it: rerun the tests, replay transactions against the chain, compare every claim on the site with a receipt or an `eth_call`, and test layouts from 320 px phones to 1920 px screens. Work was sent to a checker before or just after it was committed, and confirmed findings were fixed in follow-up changes.
 
 Standing rules given to every session:
 
@@ -51,7 +51,7 @@ Almost all code and text in this repository was written by AI agents and reviewe
 
 ## How AI output was checked: real examples
 
-The checker sessions caught real mistakes before they shipped. Some examples:
+The checker sessions caught real mistakes. Some examples:
 
 - **A builder's result differed from the orchestrator's brief.** The brief expected a forged ERC-1271 signature to revert. On chain, QGuard returns `0xffffffff` instead, and a pull after lockdown reverts `AllowanceExpired(0)`. The site and README use the on-chain results.
 - **Invented UI.** A checker found that a section of the first website showed values that were not read from the chain. It was replaced with real testnet transactions and live reads.
