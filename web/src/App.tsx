@@ -7,6 +7,7 @@ import { Pinned } from './components/Pinned'
 import { Probe } from './components/Probe'
 import { Showcase } from './components/Showcase'
 import { Stats } from './components/Stats'
+import { TryIt } from './components/TryIt'
 import { GradientReveal } from './ui/GradientReveal'
 import { PublicBar, Screen, SectionNav, Window, Wordmark, type Section } from './ui/ui'
 import { buttonClass, REPO } from './ui/cls'
@@ -14,6 +15,7 @@ import { buttonClass, REPO } from './ui/cls'
 const sections: Section[] = [
   { id: 'top', label: 'Overview' },
   { id: 'trap', label: 'The trap' },
+  { id: 'try', label: 'Try it' },
   { id: 'kit', label: 'Kit' },
   { id: 'portcheck', label: 'portcheck' },
   { id: 'onchain', label: 'On chain' },
@@ -77,11 +79,11 @@ function Hero() {
           </p>
         </div>
         <div className="flex shrink-0 gap-3 lg:mb-1">
-          <a href="#cli" className={buttonClass('primary', 'md')}>
-            Get portcheck
+          <a href="#try" className={buttonClass('primary', 'md')}>
+            Try it live
           </a>
-          <a href="#trap" className={buttonClass('secondary', 'md')}>
-            See the trap
+          <a href="#cli" className={buttonClass('secondary', 'md')}>
+            Get portcheck
           </a>
         </div>
       </div>
@@ -240,6 +242,7 @@ function Body() {
     <>
       <Stats />
       <Showcase />
+      <TryIt />
       <FailClosedFeature />
       <QGuardFeature />
       <PortcullisFeature />
