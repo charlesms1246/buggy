@@ -144,7 +144,7 @@ const names = ['pqcVerify', 'pqcKeyStatus', 'PRISM', 'aiRisk', 'aiAnomaly']
 function Manifesto() {
   return (
     <Screen tone="feature" label="Why Buggy" wave natural>
-      <div className="my-auto py-10 lg:pb-44">
+      <div className="my-auto pb-44 pt-10">
         <ul aria-label="QoreChain precompiles the kit checks" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-lg font-bold tracking-tight text-fg/80 lg:text-2xl">
           {names.map((p) => (
             <li key={p}>{p}</li>
