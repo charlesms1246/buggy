@@ -154,6 +154,7 @@ function subscribe(cb: () => void) {
 
 function apply(t: Theme) {
   document.documentElement.setAttribute('data-theme', t)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#ffffff' : '#0a0a0a')
   try {
     localStorage.setItem(THEME_KEY, t)
   } catch {

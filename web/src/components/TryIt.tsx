@@ -109,6 +109,8 @@ function SignAndVerify({ onSigned }: { onSigned: (s: Signed) => void }) {
         </label>
         <input
           id="try-message"
+          name="message"
+          autoComplete="off"
           value={message}
           maxLength={120}
           onChange={(e) => setMessage(e.target.value)}
@@ -243,6 +245,8 @@ function Withdraw({ signed }: { signed?: Signed }) {
         </label>
         <input
           id="try-sig"
+          name="signature"
+          autoComplete="off"
           value={sig}
           spellCheck={false}
           maxLength={20000}

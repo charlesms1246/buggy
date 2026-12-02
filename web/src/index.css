@@ -85,6 +85,13 @@ html {
   scroll-behavior: smooth;
 }
 
+a,
+button,
+input,
+label {
+  touch-action: manipulation;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -129,6 +136,7 @@ html:hover::-webkit-scrollbar-thumb {
 
 /* Display sizes: tight and heavy. */
 @utility display-xl {
+  text-wrap: balance;
   font-size: clamp(2.5rem, 4.4vw, 4rem);
   font-weight: 500;
   line-height: 1.05;
@@ -136,6 +144,7 @@ html:hover::-webkit-scrollbar-thumb {
   color: var(--fg);
 }
 @utility display-lg {
+  text-wrap: balance;
   font-size: clamp(2.1rem, 3.4vw, 3rem);
   font-weight: 500;
   line-height: 1.08;
@@ -143,6 +152,7 @@ html:hover::-webkit-scrollbar-thumb {
   color: var(--fg);
 }
 @utility headline {
+  text-wrap: balance;
   font-size: 1.375rem;
   font-weight: 500;
   line-height: 1.2;
