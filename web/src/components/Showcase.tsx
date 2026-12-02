@@ -113,7 +113,7 @@ export function Showcase() {
           <figcaption>A lock only works if someone checks that it turned.</figcaption>
         </figure>
         <p className="showcase__note">
-        The same contract, the same forged signature. On testnet the PQ precompile is on and says no. On mainnet it is
+        The same vault code, two precompile states. On testnet the PQ precompile is on and says no. On mainnet it is
         off, the call still succeeds, and a gate that only checks for success opens. FailClosedPQ treats a missing answer
         as a refusal, and real signatures still go through.
         </p>

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { PortcullisCard, QGuardCard } from './KitLive'
+import { ProbeCard } from './ProbeCard'
+import { TxLink } from './TxLink'
 
 const failClosed = `(bool ok, bytes memory ret) =
   precompile.staticcall(
@@ -27,7 +29,7 @@ const cells: Cell[] = [
   {
     title: 'FailClosedPQ',
     fig: 'fig. 2 — the check inside FailClosedPQ.isValidAt',
-    text: 'A Solidity library for every PQ precompile call. No answer, a short answer or a failed call reverts. Empty success never counts as yes.',
+    text: 'A Solidity library for PQ security gates. No answer, a short answer or a failed call reverts. Empty success never counts as yes.',
     ui: (
       <pre className="frag frag--code" data-ui>
         <code>{failClosed}</code>
@@ -38,16 +40,7 @@ const cells: Cell[] = [
     title: 'CapabilityProbe',
     text: 'One view call that says which precompiles really answer on this chain, so a deploy script can stop before it ships a gate that cannot close.',
     ui: (
-      <div className="frag frag--list" data-ui>
-        <p className="frag__title">probe() on testnet 9800</p>
-        <ul>
-          <li><span>pqcVerify</span><b className="on">true</b></li>
-          <li><span>pqcKeyStatus</span><b className="on">true</b></li>
-          <li><span>prism</span><b className="on">true</b></li>
-          <li><span>aiRisk</span><b className="off">false</b></li>
-          <li><span>aiAnomaly</span><b className="off">false</b></li>
-        </ul>
-      </div>
+      <ProbeCard />
     ),
   },
   {
@@ -83,6 +76,7 @@ const cells: Cell[] = [
           <dt>passed</dt><dd className="on">true</dd>
           <dt>signed</dt><dd>ML-DSA-87, key proven on chain</dd>
         </dl>
+        <TxLink label="ML-DSA signed attestation for GuardedVault">View the transaction</TxLink>
       </div>
     ),
   },
