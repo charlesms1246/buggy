@@ -6,6 +6,7 @@ const head = `$ portcheck test contracts \\
 const steps = [
   {
     say: 'Run your tests as they are.',
+    label: 'testnet profile',
     sub: 'portcheck copies your Foundry project and runs forge test as written, with your mocked precompiles on: the testnet profile.',
     out: `GuardedVaultPortcheckTest
   test_acceptsValidSignature()
@@ -21,6 +22,7 @@ NaiveVaultPortcheckTest
   },
   {
     say: 'Then run them with the precompiles off.',
+    label: 'both profiles',
     sub: 'The same suite again with every mock of a custom precompile rewired away, so each call gets the empty success that mainnet gives today.',
     out: `GuardedVaultPortcheckTest
   test_acceptsValidSignature()
@@ -39,6 +41,7 @@ NaiveVaultPortcheckTest
   },
   {
     say: 'Ship only what fails closed.',
+    label: 'verdicts',
     sub: 'Each test gets a verdict. A revert on mainnet is safe. An expected revert that never came is a gate anyone can walk through, and the build stops.',
     out: `GuardedVaultPortcheckTest
   test_acceptsValidSignature()
@@ -106,7 +109,7 @@ export function Pinned() {
       <div className="pinned__stage">
         <figure>
           <pre className="frag frag--code frag--term pinned__term" data-ui aria-live="polite">
-            <code>{`${head}\n\n${stacked ? steps.map((x) => x.out).join('\n\n') : steps[active].out}`}</code>
+            <code>{`${head}\n\n${stacked ? steps.map((x) => `# ${x.label}\n${x.out}`).join('\n\n') : steps[active].out}`}</code>
           </pre>
           <figcaption className="fig fig--on-stage">fig. 4 — the same suite, testnet profile then mainnet profile</figcaption>
         </figure>

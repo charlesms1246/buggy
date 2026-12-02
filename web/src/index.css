@@ -1410,12 +1410,10 @@ main > section:not(.hero),
 .kit__text .fig {
   font-size: 13px;
 }
-@media (max-width: 900px) {
-  .kit .frag--code,
-  .cta__cmds {
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
+.kit .frag--code,
+.cta__cmds {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 @media (max-width: 1100px) {
   .pinned {
