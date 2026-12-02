@@ -21,6 +21,7 @@
     "exploit-portcheck": "tsx src/run.ts exploit-portcheck",
     "qguard": "tsx src/run.ts qguard",
     "portcullis": "tsx src/run.ts portcullis",
+    "live": "tsx src/run.ts live",
     "attest": "tsx src/run.ts attest",
     "all": "tsx src/run.ts all",
     "typecheck": "tsc --noEmit"

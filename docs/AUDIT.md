@@ -11,6 +11,8 @@ is deliberately vulnerable (it is the exploit half of the demo), and `DemoToken.
 | 1 | 2026-12-02 | [`audit/2026-12-02-stage1-qcai.pdf`](audit/2026-12-02-stage1-qcai.pdf) | 45 / 100, risk HIGH | 7 |
 | 2 | 2026-12-02 | [`audit/2026-12-02-stage2-qcai.pdf`](audit/2026-12-02-stage2-qcai.pdf) | 65 / 100, risk HIGH | 6 |
 
+The PDFs carry the auditor's local timestamps (UTC+05:30, 3 Dec); both runs were on 2 Dec UTC.
+
 Known tool limit: on EVM settings "Quantum safe" is shown as *Not scored*, so the PQ design is explained below rather than scored.
 
 ## Stage 1 findings → resolution

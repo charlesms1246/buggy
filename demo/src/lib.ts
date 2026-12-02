@@ -14,6 +14,7 @@ import {
 } from "@qorechain/sdk";
 import {
   BaseError,
+  ContractFunctionRevertedError,
   createPublicClient,
   defineChain,
   encodeDeployData,
@@ -200,13 +201,14 @@ export async function send(a: UnifiedAccount, step: string, label: string, c: Ca
 
 /** Simulates a call that must revert with `error`, then mines it so the refusal is on chain. */
 export async function sendExpectingRevert(a: UnifiedAccount, step: string, label: string, c: Call, error: string) {
-  await expectRevert(a, c, error);
+  const reason = await expectRevert(a, c, error);
   const receipt = await sendRaw(a, { to: c.to, data: callData(c), gas: 700_000n });
   record(step, label, receipt.transactionHash, receipt.status);
   if (receipt.status !== "reverted") throw new Error(`${label}: succeeded but must revert`);
+  return reason;
 }
 
-export async function expectRevert(a: UnifiedAccount, c: Call, error: string) {
+export async function expectRevert(a: UnifiedAccount, c: Call, error: string): Promise<string> {
   try {
     await evm.simulateContract({
       account: address(a),
@@ -216,10 +218,12 @@ export async function expectRevert(a: UnifiedAccount, c: Call, error: string) {
       args: c.args,
     });
   } catch (e) {
-    const text = e instanceof BaseError ? e.message : String(e);
-    if (!text.includes(error)) throw new Error(`expected ${error}, got: ${text}`);
-    console.log(`  eth_call ${c.contract}.${c.fn} reverts with ${error}`);
-    return;
+    const cause = e instanceof BaseError ? e.walk((x) => x instanceof ContractFunctionRevertedError) : null;
+    const data = cause instanceof ContractFunctionRevertedError ? cause.data : undefined;
+    if (data?.errorName !== error) throw new Error(`expected ${error}, got: ${e instanceof Error ? e.message : e}`);
+    const reason = `${error}(${(data.args ?? []).join(", ")})`;
+    console.log(`  eth_call ${c.contract}.${c.fn} reverts with ${reason}`);
+    return reason;
   }
   throw new Error(`${c.contract}.${c.fn} did not revert (expected ${error})`);
 }
@@ -230,10 +234,15 @@ export async function transfer(a: UnifiedAccount, step: string, label: string, t
   if (receipt.status !== "success") throw new Error(`${label}: reverted (${receipt.transactionHash})`);
 }
 
-export async function deploy(a: UnifiedAccount, name: string, args: unknown[] = []): Promise<Address> {
-  const existing = state.contracts[name];
+export async function deploy(
+  a: UnifiedAccount,
+  name: string,
+  args: unknown[] = [],
+  { key = name, step = "deploy" } = {},
+): Promise<Address> {
+  const existing = state.contracts[key];
   if (existing && (await evm.getCode({ address: existing }))) {
-    console.log(`  ${name} already deployed at ${existing}`);
+    console.log(`  ${key} already deployed at ${existing}`);
     return existing;
   }
   const { abi, bytecode } = artifact(name);
@@ -241,9 +250,9 @@ export async function deploy(a: UnifiedAccount, name: string, args: unknown[] = 
   if (receipt.status !== "success" || !receipt.contractAddress) {
     throw new Error(`${name}: deployment failed (${receipt.transactionHash})`);
   }
-  state.contracts[name] = receipt.contractAddress;
+  state.contracts[key] = receipt.contractAddress;
   state.deployBlock ||= Number(receipt.blockNumber);
-  record("deploy", `Deploy ${name}`, receipt.transactionHash, receipt.status);
+  record(step, `Deploy ${key}`, receipt.transactionHash, receipt.status);
   return receipt.contractAddress;
 }
 
@@ -259,7 +268,15 @@ interface State {
   deployer: string;
   deployBlock: number;
   contracts: Record<string, Address>;
-  txs: { step: string; label: string; hash: string; outcome: "success" | "reverted" }[];
+  txs: {
+    step: string;
+    label: string;
+    hash: string;
+    outcome: "success" | "reverted";
+    expected?: "success" | "reverted";
+    reason?: string;
+  }[];
+  erc1271?: Record<string, string>;
 }
 
 export const state: State = existsSync(STATE_FILE)

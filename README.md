@@ -35,6 +35,8 @@ Both registered ML-DSA-87 keys with proof of possession and used authorisation w
 | NaiveVault (deliberately vulnerable) | `0x5ddb940f46b6a7ab02a564682c0dd1a7b93a72e3` |
 | GuardedVault | `0x80119bad22b3f7ae90f54b2de0c2680397424e3e` |
 | DemoToken | `0x7482890a5c2d1e7deffe2d8e82084b18ee873b0d` |
+| NaiveVaultLive (on the active verifier) | `0x793d41b7e49aa6f5cea834772eba1a16cd14eca5` |
+| GuardedVaultLive (on the active verifier) | `0xdc871dce3f132684d4ff63867c4755063c2e7705` |
 
 ### Exploit → fix, on chain
 
@@ -53,9 +55,29 @@ The vaults are wired to `0x…0b01`, a precompile that is inactive on diana, to 
 | Portcullis refuses a pull after expiry | [`0x30a92bde…9e4c82`](https://explore.qore.network/tx/0x30a92bdee9c9f0944d42f966c6f334c08435c0cb08515c02af5f404c699e4c82?network=testnet) | reverted `AllowanceExpired` |
 | ML-DSA-signed attestation for GuardedVault | [`0x9a08e963…f83cd0`](https://explore.qore.network/tx/0x9a08e963d32ff5eb086fdf1721a5e7a318e5034ca02dff30debc737c30f83cd0?network=testnet) | success |
 
+### Against the live verifier
+
+`NaiveVaultLive` (`0x793d41b7e49aa6f5cea834772eba1a16cd14eca5`) and `GuardedVaultLive` (`0xdc871dce3f132684d4ff63867c4755063c2e7705`)
+are the same two contracts wired to the active `pqcVerify` at `0x…0a01`. On testnet both refuse a forged signature, which is
+exactly why the naive vault passes its testnet checks.
+
+| Step | Transaction | Result |
+|---|---|---|
+| NaiveVaultLive refuses a forged signature (looks safe on testnet: the trap) | [`0xa88b0879…5fbe53`](https://explore.qore.network/tx/0xa88b0879b46be055adc8618836bf899cb540588f4e3db7350d4b84785c5fbe53?network=testnet) | reverted `BadSignature` |
+| GuardedVaultLive refuses a forged signature | [`0x59076a99…317689`](https://explore.qore.network/tx/0x59076a99ae896aef485644479e0ed47565e458113d6e352577628af8dd317689?network=testnet) | reverted `PQSignatureInvalid` |
+| GuardedVaultLive pays out on a valid ML-DSA-87 signature | [`0x5640d328…b10132`](https://explore.qore.network/tx/0x5640d328f2cee8b4d9ef7c206570a5277812d01f265756f64d4891fdecb10132?network=testnet) | success |
+| GuardedVaultLive refuses the replayed signature | [`0x6fffcb41…fcbc5c`](https://explore.qore.network/tx/0x6fffcb41266db8bca0598442dedb495727a0444d18935ed513d3492fd2fcbc5c?network=testnet) | reverted `PQSignatureInvalid` |
+| Portcullis grant with a fixed expiration (`approve`) | [`0x80200100…43a386`](https://explore.qore.network/tx/0x8020010024ca63b993a33870a56a1baa6c3afe0dc5c4bb1cea0897e07043a386?network=testnet) | success |
+| Spender pulls within the grant | [`0x0c1231f2…060845`](https://explore.qore.network/tx/0x0c1231f2e2a4f59758ce2974fcb934b0dd12fcec44642041456acca680060845?network=testnet) | success |
+| Owner calls `lockdown` | [`0x10cc59cd…dc99bd`](https://explore.qore.network/tx/0x10cc59cdd9238082c3d89fe16b7fd5c5a6a6e80547950b81a20f5158c5dc99bd?network=testnet) | success |
+| Spender pull after lockdown | [`0x55e341d2…ec7621`](https://explore.qore.network/tx/0x55e341d2d97370e662fafa5416b38476cb4ce5a777f4fd68cd3b73351eec7621?network=testnet) | reverted `AllowanceExpired(0)` |
+
+QGuard's ERC-1271 `isValidSignature` returns `0x1626ba7e` for a real ML-DSA-87 signature and `0xffffffff` for a forged one
+(read-only `eth_call`; the hash and signatures are in the deployments file, and the website replays the call live).
+
 The explorer may label EVM-reverted transactions as successful; check the receipt `status` over JSON-RPC (`cast receipt <hash> status --rpc-url https://evm-testnet.qore.host`) to confirm a revert.
 
-All 25 demo transactions, including deployments and funding, are in [`demo/deployments.testnet.json`](demo/deployments.testnet.json).
+All 37 demo transactions, including deployments and funding, are in [`demo/deployments.testnet.json`](demo/deployments.testnet.json).
 The attested `reportHash` `0xdfbafbef3d70656e695ede32f68c7d287b9230d102045b88eb6bd6ad45733d19` is the keccak256 of
 [`demo/report.guarded.json`](demo/report.guarded.json); regenerate it with `portcheck report` (below).
 
@@ -103,7 +125,7 @@ cd ../cli && npm ci && npm run build && npm test
 cd ../demo && npm ci
 cp .env.example .env    # two throwaway testnet mnemonics; fund both from the testnet faucet
 rm deployments.testnet.json   # otherwise the scripts reuse the contracts above
-npm run all             # setup, deploy, exploit-portcheck, qguard, portcullis, attest
+npm run all             # setup, deploy, exploit-portcheck, qguard, portcullis, live, attest
 cd ../web && npm ci && npm run sync:deployments && npm run dev   # the website, locally
 ```
 The demo registers ML-DSA-87 keys with proof of possession, opens and closes authorisation windows around each step,
@@ -125,6 +147,7 @@ The kit went through the two-stage QCAI audit (QoreChain AI Smart Contract Audit
 ## Limits
 - QGuard and Portcullis are opt-in: they protect accounts that adopt them, not the whole EVM lane.
 - QGuard's owner must hold the ML-DSA secret to authorise each call; the signature does not bind gas.
+- The Foundry tests use a stand-in verifier for the precompiles (Foundry's EVM has none); real ML-DSA-87 verification is exercised on testnet by the transactions above.
 - portcheck finds bypasses only where negative tests exist; `scan` results are candidates, not findings.
 
 Further findings from this review are being disclosed privately to the QoreChain team.
