@@ -1,0 +1,15 @@
+{
+  "name": "portcheck",
+  "version": "0.1.0",
+  "description": "Find PQ security gates that silently pass when a QoreChain precompile is inactive",
+  "type": "module",
+  "bin": { "portcheck": "dist/index.js" },
+  "engines": { "node": ">=22" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc && chmod +x dist/index.js",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": { "viem": "^2.58.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }
+}
