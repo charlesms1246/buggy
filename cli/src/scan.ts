@@ -77,7 +77,7 @@ export function scanSource(file: string, raw: string, constants: string[] = prec
     if (LOW_LEVEL_CALL.test(fn.body) && (PRECOMPILE_LITERAL.test(text) || PRECOMPILE_METHOD.test(fn.body) || constant?.test(fn.body))) {
       const guarded = /\.length\s*(?:[<>]=?|[=!]=)|(?:[<>]=?|[=!]=)\s*[\w.]+\.length\b|returndatasize\s*\(/.test(fn.body);
       // Inspecting the reply only when one exists is the bypass itself, not a guard.
-      const skipsEmpty = /\bif\s*\([^;{]*\.length\s*(?:>|!=)\s*0\s*(?:\)|&&)|\brequire\s*\([^;]*\.length\s*==\s*0\s*\|\|/.test(fn.body);
+      const skipsEmpty = /\bif\s*\([^;{]*\.length\s*(?:>|!=)\s*0\s*(?:\)|&&)|\brequire\s*\([^;]*\.length\s*==\s*0\s*\|\||\.length\s*==\s*0\s*\)\s*\{?\s*return\s+true\b/.test(fn.body);
       if (!guarded || skipsEmpty) add("UNGUARDED_PRECOMPILE", fn.start, `${name}: an inactive precompile returns empty success`);
     }
 

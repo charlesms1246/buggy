@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { keccak256, toBytes } from "viem";
 import { solidityFiles } from "./files.js";
-import { runProfiles, type TestRun } from "./runner.js";
+import { exitCode, runProfiles, type TestRun } from "./runner.js";
 
 export const REPORT_SCHEMA = "portcheck.report/v1";
 
@@ -29,7 +29,7 @@ export function buildReport(run: TestRun, hash: string, matchContract?: string) 
     sourceHash: hash,
     matchContract: matchContract ?? null,
     mockSitesRewired: run.rewrites,
-    passed: run.summary.SILENT_BYPASS === 0 && run.summary.DIVERGED === 0 && run.summary.TESTNET_FAIL === 0,
+    passed: exitCode(run) === 0,
     summary: run.summary,
     tests: run.tests,
     warnings: run.warnings,

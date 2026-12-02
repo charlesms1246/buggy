@@ -38,7 +38,7 @@ async function main(argv: string[]): Promise<number> {
   }
   if (command === "probe") {
     const names = (values.network === "both" ? Object.keys(NETWORKS) : [values.network]) as NetworkName[];
-    if (names.some((n) => !(n in NETWORKS))) throw new Error(`unknown network ${values.network}`);
+    if (names.some((n) => !Object.hasOwn(NETWORKS, n))) throw new Error(`unknown network ${values.network}`);
     const results: Awaited<ReturnType<typeof probeNetwork>>[] = [];
     for (const n of names) results.push(await probeNetwork(n));
     print(results, () => formatProbe(results));
@@ -48,7 +48,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === "test") {
     const run = runProfiles(dir, { matchContract });
     print(run, () => formatRun(run));
-    return exitCode(run.summary);
+    return exitCode(run);
   }
   if (command === "scan") {
     // Several projects in one directory are only ever reported as counts.
@@ -65,7 +65,7 @@ async function main(argv: string[]): Promise<number> {
     const { reportHash, path, report, run } = writeReport(dir, values.out, { matchContract });
     print({ reportHash, path, passed: report.passed, summary: report.summary },
       () => `${formatRun(run)}\n\nreport:     ${path}\npassed:     ${report.passed}\nreportHash: ${reportHash}`);
-    return exitCode(run.summary);
+    return exitCode(run);
   }
   throw new Error(`unknown command ${command}\n\n${USAGE}`);
 }

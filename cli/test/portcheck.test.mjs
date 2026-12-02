@@ -47,6 +47,9 @@ test("classification", () => {
   assert.equal(classify(ok, fail("next call did not revert as expected")), "SILENT_BYPASS");
   assert.equal(classify(ok, fail("Error != expected error: PrecompileInactive() != bad signature")), "FAIL_CLOSED");
   assert.equal(classify(ok, fail("EvmError: Revert")), "FAIL_CLOSED");
+  assert.equal(classify(ok, fail("setUp: PrecompileInactive(0x0a01)")), "FAIL_CLOSED");
+  assert.equal(classify(ok, fail("forgery accepted")), "DIVERGED");
+  assert.equal(classify(ok, fail("ForgeryAccepted()")), "DIVERGED");
   assert.equal(classify(ok, fail("assertion failed: 1 != 2")), "DIVERGED");
   assert.equal(classify(fail("x"), ok), "TESTNET_FAIL");
 });
@@ -56,7 +59,8 @@ test("a setUp revert on mainnet fails the whole suite closed", () => {
   const mainnet = new Map([["S", new Map([["setUp()", fail("PrecompileInactive()")]])]]);
   const rows = compare(testnet, mainnet);
   assert.equal(rows[0].classification, "FAIL_CLOSED");
-  assert.equal(exitCode(summarize(rows)), 0);
+  assert.equal(exitCode({ summary: summarize(rows), profiled: true }), 0);
+  assert.equal(exitCode({ summary: summarize(rows), profiled: false }), 2);
 });
 
 test("rewrite redirects mock cheatcodes and declared vm aliases", () => {
@@ -73,10 +77,13 @@ test("end to end: the fixture shows a silent bypass and a fail-closed gate", () 
   assert.deepEqual(verdict, {
     "test_deploys()": "PASS_BOTH",
     "test_happyPathNeedsVerifier()": "DIVERGED",
+    "test_forgeryViaAssertMessage()": "DIVERGED",
+    "test_forgeryViaTryCatch()": "DIVERGED",
     "test_naiveRejectsForgery()": "SILENT_BYPASS",
     "test_safeRejectsForgery()": "FAIL_CLOSED",
   });
   assert.equal(run.rewrites, 1);
+  assert.equal(run.profiled, true);
   assert.equal(spawnSync("node", [cli, "test", fixture]).status, 1);
 });
 
@@ -87,6 +94,22 @@ test("report is reproducible and its hash covers the written bytes", () => {
   assert.equal(a.reportHash, b.reportHash);
   assert.equal(keccak256(readFileSync(a.path)), a.reportHash);
   assert.equal(a.report.passed, false);
+  rmSync(dir, { recursive: true });
+});
+
+test("a run that disables no precompile mock is never a pass", () => {
+  const dir = mkdtempSync(join(tmpdir(), "portcheck-vacuous-"));
+  mkdirSync(join(dir, "test"));
+  writeFileSync(join(dir, "foundry.toml"), "[profile.default]\n");
+  // The etch is rewritten but targets an ordinary address, so nothing about the chain changes.
+  writeFileSync(join(dir, "test", "A.t.sol"), `pragma solidity ^0.8.24;
+interface Vm { function etch(address a, bytes calldata c) external; }
+contract A { Vm constant vm = Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
+  function test_a() public { vm.etch(address(0xBEEF), hex"00"); } }`);
+  const result = writeReport(dir, join(dir, "r.json"));
+  assert.equal(result.run.summary.PASS_BOTH, 1);
+  assert.equal(result.report.passed, false);
+  assert.equal(spawnSync("node", [cli, "test", dir]).status, 2);
   rmSync(dir, { recursive: true });
 });
 
@@ -103,6 +126,8 @@ test("scan flags the naive gate and not the guarded one", () => {
   const bare = `contract C { address constant V = 0x0000000000000000000000000000000000000a01;
     function f(bytes calldata d) external { (bool ok,) = V.staticcall(d); require(ok); } }`;
   assert.deepEqual(scanSource("C.sol", bare).map((f) => f.rule), ["UNGUARDED_PRECOMPILE"]);
+  const early = bare.replace("require(ok);", "if (ret.length == 0) return true;");
+  assert.deepEqual(scanSource("C.sol", early).map((f) => f.rule), ["UNGUARDED_PRECOMPILE"]);
 });
 
 test("scan rules: possession, binding, randomness, comments", () => {

@@ -22,15 +22,18 @@ interface IPortcheckVm {
     function mockCalls(address callee, bytes calldata data, bytes[] calldata returnData) external;
     function mockCalls(address callee, uint256 value, bytes calldata data, bytes[] calldata returnData) external;
     function mockFunction(address callee, address target, bytes calldata data) external;
+    function label(address account, string calldata newLabel) external;
 }
 
 // On mainnet these addresses have no precompile behind them, so mocking them is a no-op.
 library PortcheckProfile {
     IPortcheckVm private constant VM = IPortcheckVm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
-    function off(address a) private pure returns (bool) {
+    // The label shows up in the test results, which is how a disabled mock gets noticed.
+    function off(address a) private returns (bool disabled) {
         uint160 n = uint160(a);
-        return n == 0x0901 || n == 0x0a01 || n == 0x0a02 || n == 0x0b01 || n == 0x0b02 || n == 0x0c01;
+        disabled = n == 0x0901 || n == 0x0a01 || n == 0x0a02 || n == 0x0b01 || n == 0x0b02 || n == 0x0c01;
+        if (disabled) VM.label(a, "portcheck:neutralised");
     }
 
     function etch(address t, bytes memory code) internal { if (!off(t)) VM.etch(t, code); }

@@ -20,10 +20,18 @@ export interface TestRow {
   reason: string | null;
 }
 
+// Reasons that can only come from a revert in the code under test. Anything else may be a test's own
+// complaint that a forgery was accepted, which is indistinguishable from a revert string.
+const PROVEN_REVERT = /^(?:setUp: )?(?:EvmError:|Error != expected error:)|precompile[ _]?inactive|MalformedReturn\(/i;
+
+export const NEUTRALISED_LABEL = "portcheck:neutralised";
+
 export interface TestRun {
   tests: TestRow[];
   summary: Record<Classification, number>;
   rewrites: number;
+  /** Whether the mainnet profile really switched off a precompile mock. Without that, a pass proves nothing. */
+  profiled: boolean;
   warnings: string[];
 }
 
@@ -34,9 +42,7 @@ export function classify(testnet: Outcome, mainnet: Outcome): Classification {
   if (mainnet.status !== "Failure") return "DIVERGED";
   const reason = mainnet.reason ?? "";
   if (/did not revert/i.test(reason)) return "SILENT_BYPASS";
-  // The test failed on an expectation rather than on a revert, so safety is not established.
-  if (/assertion|log != expected|expected (an )?(emit|call)|to be called/i.test(reason)) return "DIVERGED";
-  return "FAIL_CLOSED";
+  return PROVEN_REVERT.test(reason) ? "FAIL_CLOSED" : "DIVERGED";
 }
 
 type ForgeJson = Record<string, { test_results: Record<string, { status: Outcome["status"]; reason: string | null }> }>;
@@ -83,18 +89,18 @@ export function summarize(rows: TestRow[]): Record<Classification, number> {
   return summary;
 }
 
-export function exitCode(summary: Record<Classification, number>): number {
-  if (summary.SILENT_BYPASS > 0) return 1;
-  return summary.DIVERGED > 0 || summary.TESTNET_FAIL > 0 ? 2 : 0;
+export function exitCode(run: Pick<TestRun, "summary" | "profiled">): number {
+  if (run.summary.SILENT_BYPASS > 0) return 1;
+  return run.summary.DIVERGED > 0 || run.summary.TESTNET_FAIL > 0 || !run.profiled ? 2 : 0;
 }
 
-function forgeTest(root: string, matchContract?: string): Map<string, Map<string, Outcome>> {
+function forgeTest(root: string, matchContract?: string): { results: Map<string, Map<string, Outcome>>; stdout: string } {
   const args = ["test", "--json", "--fuzz-seed", "0x1"];
   if (matchContract) args.push("--match-contract", matchContract);
   const run = spawnSync("forge", args, { cwd: root, encoding: "utf8", maxBuffer: 512 * 1024 * 1024 });
   if (run.error) throw new Error(`could not run forge: ${run.error.message}`);
   try {
-    return parseForge(run.stdout);
+    return { results: parseForge(run.stdout), stdout: run.stdout };
   } catch {
     throw new Error(`forge test produced no results:\n${(run.stderr || run.stdout).slice(-4000)}`);
   }
@@ -109,12 +115,14 @@ export function runProfiles(foundryDir: string, opts: { matchContract?: string }
     const skip = new Set(["out", "cache", "broadcast", ".git", "node_modules"].map((d) => join(source, d)));
     cpSync(source, root, { recursive: true, filter: (path) => !skip.has(path) });
     if (existsSync(join(source, "node_modules"))) symlinkSync(join(source, "node_modules"), join(root, "node_modules"));
-    const testnet = forgeTest(root, opts.matchContract);
+    const testnet = forgeTest(root, opts.matchContract).results;
     const { rewrites, warnings } = applyMainnetProfile(root);
     const mainnet = forgeTest(root, opts.matchContract);
-    const tests = compare(testnet, mainnet);
+    const tests = compare(testnet, mainnet.results);
+    const profiled = mainnet.stdout.includes(NEUTRALISED_LABEL);
+    if (!profiled) warnings.push("no precompile mock was disabled in the mainnet profile: needs review, not a pass");
     if (tests.length === 0) throw new Error("no tests matched");
-    return { tests, summary: summarize(tests), rewrites, warnings };
+    return { tests, summary: summarize(tests), rewrites, profiled, warnings };
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }

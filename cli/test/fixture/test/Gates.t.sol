@@ -40,6 +40,18 @@ contract GatesTest {
         safe.check("", "", "");
     }
 
+    // Two negative tests that do not use expectRevert.
+    function test_forgeryViaTryCatch() public view {
+        try naive.check("", "", "") {
+            revert("forgery accepted");
+        } catch {}
+    }
+
+    function test_forgeryViaAssertMessage() public view {
+        (bool accepted,) = address(naive).staticcall(abi.encodeCall(NaiveGate.check, ("", "", "")));
+        require(!accepted, "forgery accepted");
+    }
+
     function test_deploys() public view {
         assert(address(naive) != address(0));
     }
