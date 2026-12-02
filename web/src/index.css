@@ -1218,9 +1218,11 @@ main > section:not(.hero),
   }
   .pinned__term {
     min-height: 0;
-    font-size: 13px;
+    font-size: 12px;
+    padding: 16px 14px;
     border-radius: 6px;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
   .pinned__text {
     display: grid;
@@ -1407,4 +1409,40 @@ main > section:not(.hero),
 }
 .kit__text .fig {
   font-size: 13px;
+}
+@media (max-width: 900px) {
+  .kit .frag--code,
+  .cta__cmds {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+@media (max-width: 1100px) {
+  .pinned {
+    display: block;
+  }
+  .pinned__text {
+    display: grid;
+    gap: 32px;
+  }
+  .pinned__step,
+  .pinned__step:last-child {
+    min-height: 0;
+    gap: 10px;
+  }
+  .pinned__step .pinned__say {
+    color: var(--ink);
+  }
+  .pinned__stage {
+    position: static;
+    margin: 40px calc(-1 * var(--m)) 0;
+    padding: 56px var(--m) 24px;
+    clip-path: polygon(72px 0, 100% 0, 100% 100%, 0 100%, 0 72px);
+  }
+  .pinned__term {
+    min-height: 0;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
 }

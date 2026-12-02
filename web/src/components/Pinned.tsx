@@ -1,53 +1,78 @@
 import { useEffect, useRef, useState } from 'react'
 
-const head = `$ portcheck test contracts --match-contract PortcheckTest`
+const head = `$ portcheck test contracts \\
+    --match-contract PortcheckTest`
 
 const steps = [
   {
     say: 'Run your tests as they are.',
     sub: 'portcheck copies your Foundry project and runs forge test as written, with your mocked precompiles on: the testnet profile.',
-    out: `GuardedVaultPortcheckTest              TESTNET
-  test_acceptsValidSignature()         pass
-  test_rejectsForgedSignature()        pass
+    out: `GuardedVaultPortcheckTest
+  test_acceptsValidSignature()
+    testnet pass
+  test_rejectsForgedSignature()
+    testnet pass
 
-NaiveVaultPortcheckTest                TESTNET
-  test_acceptsValidSignature()         pass
-  test_rejectsForgedSignature()        pass`,
+NaiveVaultPortcheckTest
+  test_acceptsValidSignature()
+    testnet pass
+  test_rejectsForgedSignature()
+    testnet pass`,
   },
   {
     say: 'Then run them with the precompiles off.',
     sub: 'The same suite again with every mock of a custom precompile rewired away, so each call gets the empty success that mainnet gives today.',
-    out: `GuardedVaultPortcheckTest              TESTNET  MAINNET
-  test_acceptsValidSignature()         pass     FAIL
-      PrecompileInactive(0x…0a01)
-  test_rejectsForgedSignature()        pass     pass
+    out: `GuardedVaultPortcheckTest
+  test_acceptsValidSignature()
+    testnet pass   mainnet FAIL
+    PrecompileInactive(0x…0a01)
+  test_rejectsForgedSignature()
+    testnet pass   mainnet pass
 
-NaiveVaultPortcheckTest                TESTNET  MAINNET
-  test_acceptsValidSignature()         pass     pass
-  test_rejectsForgedSignature()        pass     FAIL
-      next call did not revert as expected`,
+NaiveVaultPortcheckTest
+  test_acceptsValidSignature()
+    testnet pass   mainnet pass
+  test_rejectsForgedSignature()
+    testnet pass   mainnet FAIL
+    next call did not revert
+    as expected`,
   },
   {
     say: 'Ship only what fails closed.',
     sub: 'Each test gets a verdict. A revert on mainnet is safe. An expected revert that never came is a gate anyone can walk through, and the build stops.',
-    out: `GuardedVaultPortcheckTest                 VERDICT
-  test_acceptsValidSignature()            FAIL_CLOSED
-  test_rejectsForgedSignature()           PASS_BOTH
+    out: `GuardedVaultPortcheckTest
+  test_acceptsValidSignature()
+    FAIL_CLOSED
+  test_rejectsForgedSignature()
+    PASS_BOTH
 
-NaiveVaultPortcheckTest                   VERDICT
-  test_acceptsValidSignature()            PASS_BOTH
-  test_rejectsForgedSignature()           SILENT_BYPASS
+NaiveVaultPortcheckTest
+  test_acceptsValidSignature()
+    PASS_BOTH
+  test_rejectsForgedSignature()
+    SILENT_BYPASS
 
-PASS_BOTH: 2  FAIL_CLOSED: 1  SILENT_BYPASS: 1
-CRITICAL: a call that must revert goes through
-when the precompile is inactive.
+PASS_BOTH: 2  FAIL_CLOSED: 1
+SILENT_BYPASS: 1
+CRITICAL: a call that must revert
+goes through when the precompile
+is inactive.
 exit 1`,
   },
 ]
 
 export function Pinned() {
   const [active, setActive] = useState(0)
+  // Below 1100px the terminal sits under the steps instead of beside them, so it shows every step at once.
+  const [stacked, setStacked] = useState(() => window.matchMedia('(max-width: 1100px)').matches)
   const refs = useRef<(HTMLDivElement | null)[]>([])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1100px)')
+    const onChange = () => setStacked(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -81,7 +106,7 @@ export function Pinned() {
       <div className="pinned__stage">
         <figure>
           <pre className="frag frag--code frag--term pinned__term" data-ui aria-live="polite">
-            <code>{`${head}\n\n${steps[active].out}`}</code>
+            <code>{`${head}\n\n${stacked ? steps.map((x) => x.out).join('\n\n') : steps[active].out}`}</code>
           </pre>
           <figcaption className="fig fig--on-stage">fig. 4 — the same suite, testnet profile then mainnet profile</figcaption>
         </figure>
