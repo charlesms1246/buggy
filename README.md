@@ -141,12 +141,12 @@ web/        project website (Vite + React)
 
 ## Security audit
 The kit went through the two-stage QCAI audit (QoreChain AI Smart Contract Auditor). Reports are in [`docs/audit/`](docs/audit/).
-[`docs/AUDIT.md`](docs/AUDIT.md) maps every finding to its resolution and to a regression test in
+[`docs/AUDIT.md`](docs/AUDIT.md) maps every finding to its resolution: a regression test or a stated design reason in
 [`contracts/test/AuditRegression.t.sol`](contracts/test/AuditRegression.t.sol). No finding was confirmed, so the deployed contracts are unchanged.
 
 ## Built with AI
 
-Built by one developer working with Claude Code agents: an orchestrator, builder sessions and independent checker sessions that replayed every claim against the chain before it was committed. [AI_USAGE.md](AI_USAGE.md) sets out the workflow, what the AI generated, the human contribution and the mistakes the checkers caught.
+Built by one developer working with Claude Code agents: an orchestrator, builder sessions and independent checker sessions that replayed claims against the chain and had mistakes fixed. [AI_USAGE.md](AI_USAGE.md) sets out the workflow, what the AI generated, the human contribution and the mistakes the checkers caught.
 
 ## Limits
 - QGuard and Portcullis are opt-in: they protect accounts that adopt them, not the whole EVM lane.
