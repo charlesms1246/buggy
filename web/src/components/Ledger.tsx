@@ -73,8 +73,8 @@ export function Ledger() {
   return (
     <Block id="onchain" label="On chain">
       <FeatureHead
-        first="Every claim here"
-        second="has a transaction"
+        first="Every transaction"
+        second="read back from chain"
         body={`${txs.length} testnet transactions from our two accounts, each read back from its receipt by your browser. Reverts are the fixes working: they were mined on purpose so each refusal is on chain.`}
         href={`${deployments.explorer}/?network=testnet`}
         cta="Open the explorer"

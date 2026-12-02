@@ -62,12 +62,12 @@ export function Attestations() {
           {status}
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-left text-sm">
+          <table className="w-full text-left text-sm sm:min-w-[44rem]">
             <caption className="sr-only">Attested events</caption>
             <thead>
               <tr className="border-b border-border">
                 {['Target', 'Code hash', 'Report', 'Result', 'Attester', 'Block'].map((h) => (
-                  <th key={h} scope="col" className="label px-5 py-3">
+                  <th key={h} scope="col" className={`label px-3 py-3 sm:px-5 ${['Code hash', 'Report', 'Attester'].includes(h) ? 'hidden sm:table-cell' : ''}`}>
                     {h}
                   </th>
                 ))}
@@ -79,23 +79,23 @@ export function Attestations() {
                   const current = isCurrent(rows, i)
                   return (
                     <tr key={r.tx + r.reportHash} className={current ? undefined : 'text-fg-soft'}>
-                      <td className="px-5 py-4">
+                      <td className="px-3 py-4 sm:px-5">
                         <a href={txUrl(r.tx)} target="_blank" rel="noreferrer" className="num underline decoration-fg/20 underline-offset-4 hover:decoration-accent">
                           {short(r.target)}
                         </a>
                       </td>
-                      <td className="num px-5 py-4">{short(r.codehash, 8, 4)}</td>
-                      <td className="num px-5 py-4" title={r.reportHash}>
+                      <td className="num hidden px-5 py-4 sm:table-cell">{short(r.codehash, 8, 4)}</td>
+                      <td className="num hidden px-5 py-4 sm:table-cell" title={r.reportHash}>
                         {short(r.reportHash, 8, 4)}
                       </td>
-                      <td className="px-5 py-4">
-                        <span className="flex items-center gap-2">
+                      <td className="px-3 py-4 sm:px-5">
+                        <span className="flex flex-wrap items-center gap-2">
                           <Chip tone={r.passed ? (current ? 'good' : 'wait') : 'bad'}>{r.passed ? 'passed' : 'failed'}</Chip>
                           <span className="text-xs text-fg-soft">{current ? 'current' : 'superseded'}</span>
                         </span>
                       </td>
-                      <td className="num px-5 py-4">{short(r.attester)}</td>
-                      <td className="num px-5 py-4">{r.block.toString()}</td>
+                      <td className="num hidden px-5 py-4 sm:table-cell">{short(r.attester)}</td>
+                      <td className="num px-3 py-4 sm:px-5">{r.block.toString()}</td>
                     </tr>
                   )
                 })

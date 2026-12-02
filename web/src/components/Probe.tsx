@@ -7,20 +7,29 @@ import { buttonClass, cn } from '../ui/cls'
 type State = Partial<Record<Network, ProbeResult>>
 
 function Cell({ r }: { r?: CallResult }) {
-  if (!r) return <td className="px-5 py-4 text-sm text-fg-soft">calling…</td>
+  if (!r) return <td className="px-3 py-4 text-sm text-fg-soft sm:px-5">calling…</td>
   if (r.status === 'error')
     return (
-      <td className="px-5 py-4 text-sm text-fg-soft">
+      <td className="px-3 py-4 text-sm text-fg-soft sm:px-5">
         no answer
         <span className="block text-xs">RPC unreachable</span>
       </td>
     )
   return (
-    <td className="px-5 py-4">
+    <td className="px-3 py-4 sm:px-5">
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className={cn('text-sm', r.status === 'success' ? 'text-fg' : 'font-semibold')}>{r.status}</span>
         <span className="num text-xs text-fg-soft">{r.bytes} bytes</span>
-        <Chip tone={r.live ? 'good' : 'bad'}>{r.live ? 'live' : 'switched off'}</Chip>
+        <Chip tone={r.live ? 'good' : 'bad'}>
+          {r.live ? (
+            'live'
+          ) : (
+            <>
+              <span className="sm:hidden">off</span>
+              <span className="hidden sm:inline">switched off</span>
+            </>
+          )}
+        </Chip>
       </span>
     </td>
   )
@@ -64,15 +73,15 @@ export function Probe() {
         </button>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-left">
+        <table className="w-full text-left sm:min-w-[34rem]">
           <caption className="sr-only">Precompile calls on QoreChain testnet and mainnet</caption>
           <thead>
             <tr className="border-b border-border">
-              <th scope="col" className="label px-5 py-3">
+              <th scope="col" className="label px-3 py-3 sm:px-5">
                 Precompile
               </th>
               {(['testnet', 'mainnet'] as const).map((n) => (
-                <th key={n} scope="col" className="px-5 py-3">
+                <th key={n} scope="col" className="px-3 py-3 sm:px-5">
                   <span className="text-sm font-medium">{n === 'testnet' ? 'Testnet 9800' : 'Mainnet 9801'}</span>
                   <span className="num block text-xs text-fg-soft">{block(n)}</span>
                 </th>
@@ -82,9 +91,9 @@ export function Probe() {
           <tbody className="divide-y divide-border">
             {precompiles.map((p) => (
               <tr key={p.address}>
-                <th scope="row" className="px-5 py-4 align-top">
+                <th scope="row" className="px-3 py-4 align-top sm:px-5">
                   <span className="text-sm font-medium">{p.name}</span>
-                  <span className="block text-xs font-normal text-fg-soft">
+                  <span className="hidden text-xs font-normal text-fg-soft sm:block">
                     {short(p.address, 4, 4)} · {p.call}
                   </span>
                 </th>

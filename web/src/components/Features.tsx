@@ -35,7 +35,7 @@ export function FailClosedFeature() {
           <ProbeCard />
         </div>
       </Window>
-      <FeatureList items={['Reverts on empty success', 'Rejects short replies', 'Rejects malformed verdicts', 'Requires a proven ML-DSA-87 key', 'One probe for every precompile', 'One library for every gate']} />
+      <FeatureList items={['Reverts on empty success', 'Rejects short replies', 'Rejects malformed verdicts', 'Requires a proven ML-DSA-87 key', 'One probe for five precompiles', 'One library for PQ gates']} />
     </Block>
   )
 }

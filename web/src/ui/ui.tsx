@@ -35,6 +35,7 @@ export function Screen({
   id,
   ghost,
   wave,
+  natural,
   children,
 }: {
   tone: 'bg' | 'feature'
@@ -42,6 +43,8 @@ export function Screen({
   id?: string
   ghost?: boolean
   wave?: boolean
+  /** Grow with the content instead of filling exactly one screen. */
+  natural?: boolean
   children: ReactNode
 }) {
   const surface = tone === 'feature' ? 'bg-feature text-on-feature' : 'bg-bg'
@@ -49,7 +52,7 @@ export function Screen({
     <section
       id={ghost ? undefined : id}
       aria-label={ghost ? undefined : label}
-      className={cn(ghost ? (tone === 'feature' ? 'text-on-feature' : '') : surface, 'relative isolate min-h-svh lg:h-svh')}
+      className={cn(ghost ? (tone === 'feature' ? 'text-on-feature' : '') : surface, 'relative isolate min-h-svh', !natural && 'lg:h-svh')}
     >
       <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pb-12 pt-24 sm:px-8 lg:px-12">{children}</div>
       {wave && !ghost && <WaveFade to="var(--bg)" />}
@@ -241,11 +244,13 @@ export function SectionNav({ sections }: { sections: Section[] }) {
   }, [sections])
   const go = (id: string) => {
     if (id === sections[0].id) return window.scrollTo({ top: 0, behavior: 'smooth' })
-    const el = document.getElementById(id)
+    // A section pinned inside a reveal stage is reached through the stage, not its sticky inner box.
+    const target = document.getElementById(id)
+    const el = (target?.closest('.sticky')?.parentElement as HTMLElement | null) ?? target
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' })
   }
   return (
-    <nav aria-label="Sections" className="glass fixed bottom-6 right-6 z-50 hidden flex-col gap-0.5 rounded-2xl p-1.5 text-[13px] lg:flex">
+    <nav aria-label="Sections" className="glass fixed bottom-6 right-6 z-50 hidden flex-col gap-0.5 rounded-2xl p-1.5 text-[13px] 2xl:flex">
       {sections.map((s) => (
         <button
           key={s.id}
@@ -270,7 +275,7 @@ export function Chip({ tone, children }: { tone: 'good' | 'bad' | 'wait'; childr
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium',
         tone === 'good' && 'bg-accent/15 text-accent-ink',
         tone === 'bad' && 'bg-fg text-bg',
         tone === 'wait' && 'bg-raised text-fg-soft',

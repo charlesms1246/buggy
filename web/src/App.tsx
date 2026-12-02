@@ -66,7 +66,7 @@ function useWide() {
 
 function Hero() {
   return (
-    <Screen tone="bg" label="Buggy">
+    <Screen tone="bg" label="Buggy" natural>
       <div className="mt-4 flex flex-col gap-8 lg:mt-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
         <div>
           <h1 className="display-xl max-w-[16ch]">Your PQ gate is open on mainnet</h1>
@@ -85,8 +85,8 @@ function Hero() {
           </a>
         </div>
       </div>
-      <div className="relative mt-10 min-h-0 flex-1 rounded-t-[32px] bg-gradient-to-b from-fg/[0.06] to-transparent px-3 pt-3 sm:-mx-6 sm:px-6 sm:pt-6">
-        <Window title="Four precompiles, two chains · live" className="lg:fade-b lg:h-full">
+      <div className="relative mt-10 rounded-t-[32px] bg-gradient-to-b from-fg/[0.06] to-transparent px-3 pt-3 sm:-mx-6 sm:px-6 sm:pt-6">
+        <Window title="Four precompiles, two chains · live">
           <Probe />
         </Window>
       </div>
@@ -136,14 +136,14 @@ const art = {
 const principles = [
   { art: art.gate, title: 'Fail closed', body: 'No answer, a short answer or a failed call is a refusal. Never a quiet pass.' },
   { art: art.signed, title: 'Post-quantum where it counts', body: 'QGuard runs a call only with an ML-DSA-87 signature over it.' },
-  { art: art.chain, title: 'Every claim on chain', body: 'Each refusal and each pass on this page links to its testnet receipt.' },
+  { art: art.chain, title: 'Proof on chain', body: 'Refusals and passes shown on chain link to their testnet receipts.' },
 ]
 
 const names = ['pqcVerify', 'pqcKeyStatus', 'PRISM', 'aiRisk', 'aiAnomaly']
 
-function Manifesto({ ghost }: { ghost?: boolean }) {
+function Manifesto() {
   return (
-    <Screen tone="feature" label="Why Buggy" ghost={ghost} wave>
+    <Screen tone="feature" label="Why Buggy" wave>
       <div className="my-auto py-10">
         <ul aria-label="QoreChain precompiles the kit checks" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-lg font-bold tracking-tight text-fg/80 lg:text-2xl">
           {names.map((p) => (
@@ -178,7 +178,7 @@ function Results() {
             Two QCAI audit stages raised 13 findings, mostly the same ones twice. None was confirmed: each is answered by a regression test or a stated design reason.
           </blockquote>
           <figcaption className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-soft">
-            QoreChain AI Smart Contract Auditor · both stages on the same source
+            QoreChain AI Smart Contract Auditor · same source both stages · scores 45 and 65 of 100
             <a href={`${REPO}/blob/main/docs/AUDIT.md`} target="_blank" rel="noreferrer" className="text-fg underline decoration-fg/20 underline-offset-4 hover:decoration-accent">
               Read the finding-by-finding answer ↗
             </a>
@@ -188,7 +188,7 @@ function Results() {
           <blockquote className="text-[1.7rem] font-medium leading-[1.2] tracking-[-0.02em] lg:text-[2.1rem]">
             71 contract tests pass, and portcheck finds no silent bypass in the kit.
           </blockquote>
-          <figcaption className="text-sm opacity-60">forge test · portcheck test, mainnet profile. Only the deliberately naive demo vault is flagged.</figcaption>
+          <figcaption className="text-sm opacity-60">forge test · portcheck test, mainnet profile. Only the deliberately naive demo vault is flagged as a bypass; two probe-detection tests diverge by design.</figcaption>
         </figure>
       </div>
     </Screen>
@@ -253,9 +253,8 @@ function Body() {
 
 /**
  * Landing page: hero, why, the trap, the kit, portcheck, the ledger, attestations, results and a closing call.
- * On desktop two gradient reveals rise: the hero hands to "why", and the results hand to the close. A section after
- * a reveal overlaps the reveal's end by 100svh + (1 − handoff) × travel and sits under it, so it is already in place
- * when the core fills; a ghost copy fades in over the hill meanwhile.
+ * On desktop a gradient reveal rises from the results into the close; the close sits under the reveal's end so it is
+ * already in place when the hill fills the screen. The hero stays at its natural height so the live probe is never cut off.
  */
 export default function App() {
   const isWide = useWide()
@@ -273,10 +272,8 @@ export default function App() {
         <div id="top">
           {isWide ? (
             <>
-              <GradientReveal from="var(--bg)" to="var(--feature)" className="z-[4]" next={<Manifesto ghost />}>
-                <Hero />
-              </GradientReveal>
-              <div className="relative isolate z-[3] -mt-[calc(100svh+18vh)] bg-bg">
+              <Hero />
+              <div className="relative isolate z-[3] bg-bg">
                 <Manifesto />
                 <Body />
               </div>
