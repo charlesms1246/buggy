@@ -3,6 +3,7 @@ claude-docs/
 *.md
 !README.md
 !**/README.md
+!docs/AUDIT.md
 
 # secrets
 .env
