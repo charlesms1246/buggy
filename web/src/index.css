@@ -446,6 +446,18 @@ main > section:not(.hero),
 .call--ok .call__result {
   color: var(--green);
 }
+.call__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0 16px 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.call__proof > span:first-child {
+  flex-basis: 100%;
+}
 .call__fix {
   margin: 0 16px 16px;
   padding: 8px 14px;
@@ -617,6 +629,7 @@ main > section:not(.hero),
 }
 .frag__btn {
   display: inline-block;
+  text-decoration: none;
   margin: 4px 16px 18px;
   padding: 8px 14px;
   background: var(--stage);
@@ -625,9 +638,21 @@ main > section:not(.hero),
   font-size: 14px;
   font-weight: 500;
 }
-.frag__btn--quiet {
-  background: #2b2b2b;
+.frag__wait {
+  margin: 12px 16px;
+  color: var(--muted);
+}
+.txlink {
   color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.txlink:hover {
+  color: var(--stage);
+}
+.txlink--none {
+  color: var(--muted);
+  text-decoration: none;
 }
 .allow {
   display: grid;
@@ -646,15 +671,8 @@ main > section:not(.hero),
 .allow span:nth-child(2) {
   color: var(--muted);
 }
-.allow span:last-child {
+.allow span:nth-child(3) {
   grid-column: 1 / -1;
-  color: var(--green);
-}
-.allow--dead span:last-child {
-  color: var(--red);
-}
-.allow--dead span:first-child {
-  text-decoration: line-through;
   color: var(--muted);
 }
 
@@ -888,6 +906,17 @@ main > section:not(.hero),
   background: #1d1d1d;
   font-weight: 500;
   color: var(--muted);
+}
+.attest__table td small {
+  display: block;
+  color: var(--muted);
+}
+.attest__old td {
+  color: var(--muted);
+}
+.attest__old .on,
+.attest__old .off {
+  color: inherit;
 }
 .attest__empty {
   color: var(--muted);

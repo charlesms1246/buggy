@@ -23,7 +23,7 @@ export function Stats() {
 
   const items = [
     { n: String(txs.length), what: 'testnet transactions, each linked to its receipt' },
-    { n: String(reverts), what: 'deliberate reverts: the fixes refusing on chain' },
+    { n: String(reverts), what: 'deliberate reverts, mined so each refusal is on chain' },
     { n: String(CONTRACT_TESTS), what: 'contract tests in the kit' },
     { n: String(contracts), what: 'contracts deployed on testnet' },
     {

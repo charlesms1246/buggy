@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Hex } from 'viem'
-import deployments from '../data/deployments.testnet.json'
 import { short, testnet } from '../lib/chains'
-
-type Tx = { step: string; label: string; hash: string | null; outcome: string }
+import { deployments, txUrl, type Tx } from '../lib/deployments'
 
 const names: Record<string, string> = {
   deploy: 'Deploy',
   'exploit-portcheck': 'Port trap',
   qguard: 'QGuard',
   portcullis: 'Portcullis',
+  live: 'Live verifier',
   attest: 'Attest',
 }
 const notes: Record<string, string> = {
@@ -17,12 +16,12 @@ const notes: Record<string, string> = {
   'exploit-portcheck': 'Exploit, then the fix',
   qguard: 'PQ-signed wallet',
   portcullis: 'Expiring allowance',
+  live: 'Active pqcVerify',
   attest: 'Signed record',
 }
 
-const txs = deployments.txs as Tx[]
+const txs: Tx[] = deployments.txs
 const steps = [...new Set(txs.map((t) => t.step))]
-export const txUrl = (hash: string) => `${deployments.explorer}/tx/${hash}?network=testnet`
 
 type Receipt = 'success' | 'reverted' | 'unknown'
 
@@ -109,7 +108,11 @@ export function Ledger() {
                 <span className="band__label">
                   {t.label}
                   <small>
-                    {t.outcome === 'reverted' ? 'Reverting is the fix working.' : 'Included in a testnet block.'}
+                    {t.outcome !== 'reverted'
+                      ? 'Included in a testnet block.'
+                      : t.reason
+                        ? `Reverted as expected: ${t.reason}`
+                        : 'Reverting is the fix working.'}
                   </small>
                 </span>
                 {t.hash ? (

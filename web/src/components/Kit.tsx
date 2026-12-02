@@ -1,19 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-
-function Countdown({ from }: { from: number }) {
-  const [left, setLeft] = useState(from)
-  useEffect(() => {
-    const t = setInterval(() => setLeft((s) => (s > 0 ? s - 1 : from)), 1000)
-    return () => clearInterval(t)
-  }, [from])
-  const m = String(Math.floor(left / 60)).padStart(2, '0')
-  const s = String(left % 60).padStart(2, '0')
-  return (
-    <span className="tnum">
-      {m}:{s}
-    </span>
-  )
-}
+import type { ReactNode } from 'react'
+import { PortcullisCard, QGuardCard } from './KitLive'
 
 const failClosed = `(bool ok, bytes memory ret) =
   precompile.staticcall(
@@ -67,42 +53,12 @@ const cells: Cell[] = [
   {
     title: 'QGuard',
     text: 'A smart wallet that runs a call only with an ML-DSA-87 signature over it, bound to chain, wallet, nonce and deadline. The EVM lane gets a post-quantum key.',
-    ui: (
-      <div className="frag frag--sign" data-ui>
-        <p className="frag__title">Sign to execute</p>
-        <dl>
-          <dt>to</dt><dd>0x7a2c…91e0</dd>
-          <dt>value</dt><dd>5.00 QOR</dd>
-          <dt>data</dt><dd>keccak 0x3f1d…c2a8</dd>
-          <dt>nonce</dt><dd className="tnum">7</dd>
-          <dt>deadline</dt><dd>in 10 min</dd>
-          <dt>scheme</dt><dd>ML-DSA-87, 4,627 byte signature</dd>
-        </dl>
-        <span className="frag__btn">Sign with ML-DSA-87</span>
-      </div>
-    ),
+    ui: <QGuardCard />,
   },
   {
     title: 'Portcullis',
     text: 'Allowances that expire. Every grant carries a deadline no further out than a set maximum, and one lockdown call zeroes a list of them.',
-    ui: (
-      <div className="frag frag--allow" data-ui>
-        <p className="frag__title">Active grants</p>
-        <div className="allow">
-          <span>250.00 fUSD</span>
-          <span>spender 0x51be…0d4c</span>
-          <span>
-            expires <Countdown from={581} />
-          </span>
-        </div>
-        <div className="allow allow--dead">
-          <span>1,000.00 fUSD</span>
-          <span>spender 0x9e07…aa13</span>
-          <span>expired</span>
-        </div>
-        <span className="frag__btn frag__btn--quiet">Lockdown all</span>
-      </div>
-    ),
+    ui: <PortcullisCard />,
   },
   {
     title: 'portcheck',

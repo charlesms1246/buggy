@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { parseAbiItem, type Address, type Hex } from 'viem'
-import deployments from '../data/deployments.testnet.json'
 import { short, testnet } from '../lib/chains'
-import { txUrl } from './Ledger'
+import { deployments, txUrl } from '../lib/deployments'
 
 const attested = parseAbiItem(
   'event Attested(uint256 indexed id, address indexed target, address indexed attester, bytes32 codehash, bytes32 reportHash, bool passed)',
@@ -10,7 +9,11 @@ const attested = parseAbiItem(
 
 type Row = { target: Address; attester: Address; codehash: Hex; reportHash: Hex; passed: boolean; block: bigint; tx: Hex }
 
-const registry = deployments.contracts.Attestations as Address | null
+// Rows arrive newest first, so the first one seen for a target and attester replaces all later ones.
+const isCurrent = (rows: Row[], i: number) =>
+  rows.findIndex((r) => r.target === rows[i].target && r.attester === rows[i].attester) === i
+
+const registry = deployments.contracts.Attestations
 
 export function Attestations() {
   const [rows, setRows] = useState<Row[] | null>(null)
@@ -79,16 +82,19 @@ export function Attestations() {
           </thead>
           <tbody>
             {rows && rows.length > 0 ? (
-              rows.map((r) => (
-                <tr key={r.tx + r.reportHash}>
+              rows.map((r, i) => (
+                <tr key={r.tx + r.reportHash} className={isCurrent(rows, i) ? undefined : 'attest__old'}>
                   <td>
                     <a href={txUrl(r.tx)} target="_blank" rel="noreferrer">
                       {short(r.target)}
                     </a>
                   </td>
                   <td>{short(r.codehash, 8, 4)}</td>
-                  <td>{short(r.reportHash, 8, 4)}</td>
-                  <td className={r.passed ? 'on' : 'off'}>{r.passed ? 'passed' : 'failed'}</td>
+                  <td title={r.reportHash}>{short(r.reportHash, 8, 4)}</td>
+                  <td>
+                    <span className={r.passed ? 'on' : 'off'}>{r.passed ? 'passed' : 'failed'}</span>
+                    <small>{isCurrent(rows, i) ? 'current' : 'superseded'}</small>
+                  </td>
                   <td>{short(r.attester)}</td>
                   <td className="tnum">{r.block.toString()}</td>
                 </tr>
