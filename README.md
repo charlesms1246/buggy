@@ -17,11 +17,11 @@
 
 **A post-quantum signature check that works on testnet can let everyone through on mainnet.**
 
-On QoreChain, calling a precompile that is switched off does not revert: it **succeeds and returns no data**. The post-quantum precompiles (`pqcVerify` at `0x…0a01`, `pqcKeyStatus` at `0x…0a02`) are switched on for the `qorechain-diana` testnet and off on mainnet. A contract that trusts the call's success flag passes every test on testnet, then accepts any signature once it is ported.
+On QoreChain, calling a precompile that is switched off does not revert: it **succeeds and returns no data**. The post-quantum precompiles (`pqcVerify` at `0x…0a01`, `pqcKeyStatus` at `0x…0a02`) are switched on for the `qorechain-diana` testnet and off on mainnet. A contract that trusts the call's success flag and reads the verdict only when a reply comes back passes its tests on testnet, then accepts any signature once it is ported.
 
 Buggy is a kit that closes that gap, shown end to end with real transactions on testnet.
 
-- **Website:** **https://buggy.charlesms.dev**. Every status on it is read live from both chains. You can also make an ML-DSA-87 signature in your browser and test it against the deployed contracts, with no wallet needed.
+- **Website:** **https://buggy.charlesms.dev**. Its chain statuses are read live from both chains; the test counts and the portcheck terminal are recorded output. You can also make an ML-DSA-87 signature in your browser and test it against the deployed contracts, with no wallet needed.
 - **Fest entry:** https://build.qorechain.io/p/buggy
 
 <p align="center"><img src="docs/images/phone.png" alt="The website on a phone" width="260"></p>
@@ -68,7 +68,7 @@ The website checks this live, from your browser, every time it loads:
 
 <p align="center"><img src="docs/images/hero.png" alt="Live probe: on testnet three precompiles answer; on mainnet every call succeeds with 0 bytes" width="100%"></p>
 
-A naive gate sees **success on 8 of 8 calls**. FailClosedPQ sees **3 live precompiles on testnet and 0 on mainnet**.
+A naive gate sees **success on 8 of 8 calls**. A shape check like FailClosedPQ's sees **3 live precompiles on testnet and 0 on mainnet**.
 
 ---
 
@@ -93,7 +93,8 @@ flowchart TB
     RL["Any relayer with an open EVM window"] -->|"execute()"| Q
     O["Token owner"] -->|"approve: cap + expiry"| PO
     T["Your Foundry tests"] --> PC["portcheck CLI"]
-    PC -->|"signed report hash"| AT
+    PC -->|"report.json"| AS["Attest script (demo/src/attest.ts)<br/>signs the report hash with ML-DSA-87"]
+    AS -->|"attest()"| AT
 
     subgraph EVM["QoreChain EVM, diana testnet"]
         Q["QGuard wallet"]
@@ -105,8 +106,9 @@ flowchart TB
         Q --> F
         GV --> F
         AT --> F
-        CP --> F
     end
+    CP -. "encodeVerify only" .-> F
+    CP -->|"direct staticcalls"| P1
 
     F -->|"verify"| P1[("pqcVerify 0x…0a01")]
     F -->|"requireProvenKey"| P2[("pqcKeyStatus 0x…0a02")]
@@ -114,7 +116,7 @@ flowchart TB
     W -. "read-only eth_call" .-> M[("Mainnet 9801")]
 ```
 
-FailClosedPQ is the only code that builds `pqcVerify` calldata. Every contract that checks a post-quantum signature goes through it, so a switched-off precompile can never read as a pass.
+Among the contracts, FailClosedPQ defines the `pqcVerify` calldata, and every gate except the deliberately vulnerable NaiveVault goes through its checks, so a switched-off precompile can never read as a pass. CapabilityProbe reuses its encoding but calls the precompiles directly, to report which ones answer. The CLI, demo and website encode calls off chain for their own reads.
 
 ---
 
@@ -196,11 +198,12 @@ A slim Permit2-style manager. Each `(owner, token, spender)` grant is a packed `
 ```mermaid
 stateDiagram-v2
     [*] --> Granted: approve(token, spender, cap, expiry)
-    Granted --> Granted: transferFrom within cap and before expiry
-    Granted --> Refused: amount above cap, so InsufficientAllowance
+    Granted --> Granted: pull within cap and before expiry
+    Granted --> Granted: pull above cap reverts InsufficientAllowance (grant unchanged)
     Granted --> Expired: expiry passes
     Granted --> Expired: owner calls lockdown
-    Expired --> Refused: any pull, so AllowanceExpired
+    Expired --> Expired: any pull reverts AllowanceExpired
+    Expired --> Granted: owner approves again
 ```
 
 <p align="center"><img src="docs/images/portcullis.png" alt="Portcullis on the website: the two testnet grants, one expired and one locked down, with the allowance left read live" width="100%"></p>
@@ -222,10 +225,13 @@ flowchart LR
     B --> D["Run 2: mocks on the 6 QoreChain precompiles disabled"]
     C --> E{"Compare each test"}
     D --> E
-    E --> V1["PASS_BOTH / FAIL_CLOSED: safe"]
+    E --> V0["PASS_BOTH: same result without the precompile"]
+    E --> V1["FAIL_CLOSED: refuses without the precompile, safe"]
     E --> V2["SILENT_BYPASS: exit 1"]
     E --> V3["DIVERGED / TESTNET_FAIL: exit 2, review"]
-    E --> R["report.json, keccak256, ML-DSA attestation on chain"]
+    E --> V4["SKIPPED"]
+    D -. "no mock disabled" .-> X["exit 2: the run says nothing about mainnet"]
+    E --> R["report.json"]
 ```
 
 A negative test that stops reverting once the precompile is gone is a `SILENT_BYPASS`. See [`cli/README.md`](cli/README.md) for every verdict.
@@ -323,7 +329,7 @@ Requires Node 22+ and Foundry.
 
 ```sh
 cd contracts && forge build && forge test                         # 71 tests
-cd ../cli && npm ci && npm run build && npm test                  # 13 tests
+cd ../cli && npm ci && npm run build && npm test                  # 14 tests
 cd ../demo && npm ci
 cp .env.example .env            # two throwaway testnet mnemonics; fund both from the testnet faucet
 rm deployments.testnet.json     # otherwise the scripts reuse the contracts above
@@ -362,7 +368,9 @@ Built by one developer, Charles M S, working with Claude Code agents. An orchest
 - QGuard and Portcullis are opt-in: they protect accounts that adopt them, not the whole EVM lane.
 - QGuard's owner must hold the ML-DSA secret to authorise each call. The signature does not bind gas.
 - The Foundry tests use a stand-in verifier for the precompiles, because Foundry's EVM has none. Real ML-DSA-87 verification is exercised on testnet by the transactions above.
-- portcheck finds bypasses only where negative tests exist. `scan` results are candidates, not findings.
+- portcheck finds bypasses only where negative tests exist, and a bare `vm.expectRevert()` on an unfunded gate can still read `PASS_BOTH`: fund the contract under test and expect specific errors. Reports depend on the forge version (the attested one used forge 1.7.1). `scan` results are candidates, not findings.
+- Portcullis limits a spender only if the owner sets an expiry no longer than their window, and the owner's one-time token approval to Portcullis itself is unlimited, as with Permit2.
+- QGuard has no explicit cancel: a signature whose call fails stays usable until its deadline, so keep deadlines short.
 
 Further findings from this review are being disclosed privately to the QoreChain team.
 

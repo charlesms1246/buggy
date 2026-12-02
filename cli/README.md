@@ -48,8 +48,14 @@ Runs your Foundry tests twice in a temporary copy of the project:
 | `TESTNET_FAIL` | already failing with mocks in place |
 | `SKIPPED` | skipped by the test itself |
 
-`FAIL_CLOSED` is only given when the failure is provably a revert: an `EvmError`, a mismatched `vm.expectRevert`, or an
-error naming an inactive precompile or malformed return.
+`FAIL_CLOSED` is only given when the failure is provably a revert caused by the missing precompile: an `EvmError`, an
+error naming an inactive precompile or malformed return, or a mismatched `vm.expectRevert` whose actual error is one of
+those. A mismatch with any other actual error (say an empty vault's `send failed` after the gate let the call through)
+is `DIVERGED`.
+
+`PASS_BOTH` on a test that expects a valid signature to be accepted deserves a look: the naive demo vault's happy path
+is `PASS_BOTH` precisely because it accepts with no verifier at all. Fund the contract under test and expect specific
+errors, so a gate that opens cannot hide behind a later revert.
 
 Exit code: `1` on any `SILENT_BYPASS`; `2` on `DIVERGED`, `TESTNET_FAIL`, a run error, or when no precompile mock was
 disabled (the run then says nothing about mainnet and the report is not `passed`); otherwise `0`.

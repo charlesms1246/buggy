@@ -54,6 +54,17 @@ test("classification", () => {
   assert.equal(classify(fail("x"), ok), "TESTNET_FAIL");
 });
 
+test("a mismatched expectRevert counts as fail-closed only when the precompile is what failed", () => {
+  // The gate let the call through and an empty vault reverted later: that is not a refusal.
+  assert.equal(classify(ok, fail("Error != expected error: send failed != BadSignature()")), "DIVERGED");
+  assert.equal(classify(ok, fail("setUp: Error != expected error: send failed != BadSignature()")), "DIVERGED");
+  assert.equal(
+    classify(ok, fail("Error != expected error: PrecompileInactive(0x0000000000000000000000000000000000000a01) != BadSignature()")),
+    "FAIL_CLOSED",
+  );
+  assert.equal(classify(ok, fail("Error != expected error: MalformedReturn(0x0a01) != BadSignature()")), "FAIL_CLOSED");
+});
+
 test("a setUp revert on mainnet fails the whole suite closed", () => {
   const testnet = new Map([["S", new Map([["test_a()", ok]])]]);
   const mainnet = new Map([["S", new Map([["setUp()", fail("PrecompileInactive()")]])]]);

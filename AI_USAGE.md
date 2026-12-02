@@ -34,7 +34,7 @@ Standing rules given to every session:
 Almost all code and text in this repository was written by AI agents and reviewed by other agents; the human reviewed the results and set the direction.
 
 - `contracts/`: FailClosedPQ, CapabilityProbe, QGuard, Portcullis, Attestations and the demo vaults, with 71 Foundry tests, including the regression tests written in answer to the audit.
-- `cli/`: the portcheck CLI (probe, the mainnet-profile test rerun that flags silent bypasses, static scan, attestation report), with 13 tests.
+- `cli/`: the portcheck CLI (probe, the mainnet-profile test rerun that flags silent bypasses, static scan, attestation report), with 14 tests.
 - `demo/`: TypeScript scripts that deploy and run the testnet demo. They sent all 37 transactions recorded in `demo/deployments.testnet.json` and registered the ML-DSA-87 keys with proof of possession.
 - `web/`: the site at https://buggy.charlesms.dev, including the "Try it live" demo.
 - `docs/AUDIT.md`: the finding-by-finding answer to both QCAI stages.
