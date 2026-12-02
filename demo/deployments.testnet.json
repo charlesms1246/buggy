@@ -1,0 +1,59 @@
+{
+  "chainId": 9800,
+  "explorer": "https://explore.qore.network",
+  "deployer": "0xa72bc9f4B19c83681d4F920Ad6d55949E027Ec7D",
+  "deployBlock": 11161079,
+  "contracts": {
+    "CapabilityProbe": "0x78aed1fa90532eaed66ea036cc50544ab1fefc69",
+    "Attestations": "0xc3e812ffe44b0e991c6c8e0a332b7e75335d00ed",
+    "QGuard": "0x86796b95189ef45bd8d6868284a5e6579b8deb0f",
+    "Portcullis": "0xda25085ce24a09ddbfe7bb4e09a280bb75f2eae2",
+    "NaiveVault": "0x5ddb940f46b6a7ab02a564682c0dd1a7b93a72e3",
+    "GuardedVault": "0x80119bad22b3f7ae90f54b2de0c2680397424e3e",
+    "DemoToken": "0x7482890a5c2d1e7deffe2d8e82084b18ee873b0d"
+  },
+  "txs": [
+    {
+      "step": "deploy",
+      "label": "Deploy CapabilityProbe",
+      "hash": "0x73692e3301ba30aaccd2026c494d03653dacb422e277d1730afaa6ff14dca115",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy Attestations",
+      "hash": "0x2a99363d6405b8fc9288f43b77dc3deae15ff5e5ba76b1284881604aa6058d40",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy QGuard",
+      "hash": "0x620998d3ae9dff7fcfc4116b258b3b29ac563d24b4f1d6a7f11aedebe121cf0c",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy Portcullis",
+      "hash": "0x06b0ae0a40928d58cfdc69d064ae292a351d4905bd658c3fa8a5a2f2cd1165ca",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy NaiveVault",
+      "hash": "0xb6d0081345d3c6127d341102c87a9ddf4e6dfaa6c9a8a7e6cb2e4dc358d4a5b6",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy GuardedVault",
+      "hash": "0x324545b0185915718e5abcb3e07d5cec12bad713ed6bbdd46ea2aeb473d4ab93",
+      "outcome": "success"
+    },
+    {
+      "step": "deploy",
+      "label": "Deploy DemoToken",
+      "hash": "0xaf04ca150c487e68e854edac3289aa08b57c0a104e0dc0a364ea712d0a5d0920",
+      "outcome": "success"
+    }
+  ]
+}
