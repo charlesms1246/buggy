@@ -2,7 +2,7 @@ import { maxUint256, parseEther } from "viem";
 import { actors, address, deployed, evm, read, send, sendExpectingRevert, sleep, windowState, withWindow } from "./lib.ts";
 
 const STEP = "portcullis";
-const TTL = 120;
+const TTL = 180;
 
 export default async function portcullis() {
   const { main: owner, spender } = await actors();

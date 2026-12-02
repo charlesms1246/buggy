@@ -20,6 +20,7 @@ export default async function attest() {
   const { reportHash, passed } = JSON.parse(out);
   if (keccak256(readFileSync(ROOT + REPORT)) !== reportHash) throw new Error("report hash mismatch");
   console.log(`  report ${reportHash} passed=${passed}`);
+  if (!passed) throw new Error("report did not pass; not anchoring it");
 
   const nonce = await read<bigint>("Attestations", registry, "nonces", [address(main)]);
   const message = await read<Hex>("Attestations", registry, "attestMessage", [target, reportHash, passed, nonce]);
