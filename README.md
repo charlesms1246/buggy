@@ -1,0 +1,128 @@
+# Buggy — the QoreChain EVM Safety Kit
+
+**A post-quantum security gate that works on testnet can silently pass for everyone on mainnet.**
+
+On QoreChain, a call to a precompile that is not active on the current chain does not revert: it *succeeds* and returns
+empty data. The post-quantum precompiles (`pqcVerify` at `0x…0a01`, `pqcKeyStatus` at `0x…0a02`) are active on the
+`qorechain-diana` testnet and are not active on mainnet. A contract that trusts the call's `ok` flag and only inspects
+the verdict when a reply exists passes its tests on testnet and then lets any signature through once ported.
+
+Buggy turns that trap into a kit you can drop into a project:
+
+| Module | What it is | What it stops |
+|---|---|---|
+| **FailClosedPQ** | Solidity library around the PQ precompiles | An empty or short reply is a hard revert (`PrecompileInactive`), never a pass |
+| **CapabilityProbe** | On-chain probe of which precompiles really answer | Contracts and deploy scripts running in a degraded environment |
+| **QGuard** | Smart wallet that acts only on an ML-DSA-87 signature over each call | A leaked classical key moving funds: the PQ signature is load-bearing |
+| **Portcullis** | Allowance manager with a hard cap and expiry on every grant | Standing ERC-20 approvals that outlive the owner's authorisation window |
+| **portcheck** CLI | Re-runs a Foundry project's own tests under a "mainnet profile" | Shipping a gate that silently passes; also probes chains and scans sources |
+| **Attestations** | Registry of ML-DSA-signed portcheck results | Unverifiable "we checked it" claims |
+
+Website: **https://buggy-omega.vercel.app** — live read-only probe of both networks, the on-chain demo ledger and the attestation feed.
+
+## Live on testnet (`qorechain-diana`, EVM chain id 9800)
+
+Demo accounts: `qor15u4una93njpks820jg9dd42ef8sz0mrahz7myf` (`0xa72bc9f4B19c83681d4F920Ad6d55949E027Ec7D`) and
+`qor1v4eyqqqyt0gu4th7dcpmk48deq53503qfgr8sa` (`0x65724000045Bd1CAAEFe6e03bb54edc8291A3E20`).
+Both registered ML-DSA-87 keys with proof of possession and used authorisation windows for every EVM transaction.
+
+| Contract | Address |
+|---|---|
+| CapabilityProbe | `0x78aed1fa90532eaed66ea036cc50544ab1fefc69` |
+| Attestations | `0xc3e812ffe44b0e991c6c8e0a332b7e75335d00ed` |
+| QGuard | `0x86796b95189ef45bd8d6868284a5e6579b8deb0f` |
+| Portcullis | `0xda25085ce24a09ddbfe7bb4e09a280bb75f2eae2` |
+| NaiveVault (deliberately vulnerable) | `0x5ddb940f46b6a7ab02a564682c0dd1a7b93a72e3` |
+| GuardedVault | `0x80119bad22b3f7ae90f54b2de0c2680397424e3e` |
+| DemoToken | `0x7482890a5c2d1e7deffe2d8e82084b18ee873b0d` |
+
+### Exploit → fix, on chain
+
+The vaults are wired to `0x…0b01`, a precompile that is inactive on diana, to reproduce mainnet behaviour safely on testnet.
+
+| Step | Transaction | Result |
+|---|---|---|
+| NaiveVault drained with a garbage signature | [`0x0d93cf36…c2b893`](https://explore.qore.network/tx/0x0d93cf36bc5d769d71cb43ee93d8679b90e3c6afa68d12109b425f4045c2b893?network=testnet) | success (the bug) |
+| GuardedVault refuses the same call | [`0xa23304db…ee832a`](https://explore.qore.network/tx/0xa23304dbaa2aabfac3e801b16f37fe92d3e48e507f207042f4a09900daee832a?network=testnet) | reverted `PrecompileInactive(0x0b01)` |
+| QGuard refuses a forged ML-DSA signature from a valid classical sender | [`0x880d6446…97b325`](https://explore.qore.network/tx/0x880d6446fdd7d0bdd168045c77f2317e5984fa9fcc5cdd89107f33c35d97b325?network=testnet) | reverted |
+| QGuard executes an ML-DSA-87 signed transfer | [`0x9434029c…a1fe49`](https://explore.qore.network/tx/0x9434029cc6e4adb846d08b4c2ccaddfc54d1946ab5514364848bfd54f5a1fe49?network=testnet) | success |
+| QGuard refuses a replayed signature | [`0x0cf8c402…715164`](https://explore.qore.network/tx/0x0cf8c4025ecf58a5f50167f92467fa23107ce872337fb1224fecf255ab715164?network=testnet) | reverted |
+| Spender pulls tokens after the owner's window closed (plain `approve`) | [`0x503438f0…5a9e78`](https://explore.qore.network/tx/0x503438f04b2dde299cee2d421166ba6f27d30001b6e1c41299e2fcbfc35a9e78?network=testnet) | success (the bug) |
+| Portcullis refuses a pull above the cap | [`0x6eaf1de2…5dbf5d`](https://explore.qore.network/tx/0x6eaf1de26cf7d2e8ba495fbec5652367b288e4c1e1ec9347f313dbab415dbf5d?network=testnet) | reverted `InsufficientAllowance` |
+| Spender pulls within cap and time | [`0x5a76092e…c89cb8`](https://explore.qore.network/tx/0x5a76092ecacb58a5136c74d67e35b83d512602f28ff6e4fa85ffbeb507c89cb8?network=testnet) | success |
+| Portcullis refuses a pull after expiry | [`0x30a92bde…9e4c82`](https://explore.qore.network/tx/0x30a92bdee9c9f0944d42f966c6f334c08435c0cb08515c02af5f404c699e4c82?network=testnet) | reverted `AllowanceExpired` |
+| ML-DSA-signed attestation for GuardedVault | [`0x598eb331…c3a002`](https://explore.qore.network/tx/0x598eb33111c35b19910b9fac6cce4dc69a1ddd16316906e9300bbd29eac3a002?network=testnet) | success |
+
+The explorer may label EVM-reverted transactions as successful; check the receipt `status` over JSON-RPC (`cast receipt <hash> status --rpc-url https://evm-testnet.qore.host`) to confirm a revert.
+
+All 25 demo transactions, including deployments and funding, are in [`demo/deployments.testnet.json`](demo/deployments.testnet.json).
+The attested `reportHash` `0xd2d6e4051b4d3c78b006e62045830a0898628207939baf71177c46db90707392` is the keccak256 of
+[`demo/report.guarded.json`](demo/report.guarded.json); regenerate it with `portcheck report` (below).
+
+## How it works
+
+### FailClosedPQ
+```solidity
+(bool ok, bytes memory ret) = precompile.staticcall(encodeVerify(pubkey, signature, message));
+if (!ok || ret.length < 32) revert PrecompileInactive(precompile);
+```
+`pqcVerify` returns a 32-byte `false` for a bad signature, so the verdict must be decoded and required as well.
+`requireProvenKey(account)` reads `pqcKeyStatus` and accepts only a registered ML-DSA-87 key with `possessionProven`.
+
+### QGuard
+The owner signs, with ML-DSA-87, the raw bytes of
+`abi.encode(keccak256("BUGGY_QGUARD_EXEC_V1"), chainid, qguard, to, value, keccak256(data), nonce, deadline)`.
+`pqcVerify` has no domain separation, replay protection or possession check of its own; QGuard adds all three. The
+owner's public key is read on-chain from `pqcKeyStatus`, so the 2,592-byte key is never passed in calldata. Any account
+with an open authorisation window can relay; without the owner's ML-DSA signature nothing moves. ERC-1271 is supported.
+
+### Portcullis
+A slim Permit2-style manager: each `(owner, token, spender)` grant is a packed `(uint160 amount, uint48 expiration,
+uint48 nonce)`. A contract cannot read the owner's authorisation window, so `approveForWindow` mirrors it as a TTL
+(at most one day). `lockdown` zeroes grants at once.
+
+### portcheck
+```sh
+(cd cli && npm ci && npm run build && npm link)          # puts portcheck on PATH
+portcheck probe --network both                         # which precompiles answer on testnet vs mainnet
+portcheck test contracts --match-contract NaiveVaultPortcheckTest   # SILENT_BYPASS, exit 1
+portcheck report contracts --match-contract GuardedVaultPortcheckTest --out report.json
+portcheck scan contracts                               # static heuristics
+```
+`test` runs the project's Foundry tests twice in a temporary copy: once as written (with its precompile mocks), once
+with mocks on the six QoreChain precompile addresses disabled. A negative test that stops reverting is a
+`SILENT_BYPASS`. See [`cli/README.md`](cli/README.md).
+
+## Run it yourself
+
+Requires Node 22+ and Foundry.
+
+```sh
+cd contracts && forge build && forge test          # 62 tests
+cd ../cli && npm ci && npm run build && npm test
+cd ../demo && npm ci
+cp .env.example .env    # two throwaway testnet mnemonics; fund both from the testnet faucet
+rm deployments.testnet.json   # otherwise the scripts reuse the contracts above
+npm run all             # setup, deploy, exploit-portcheck, qguard, portcullis, attest
+cd ../web && npm ci && npm run sync:deployments && npm run dev   # the website, locally
+```
+The demo registers ML-DSA-87 keys with proof of possession, opens and closes authorisation windows around each step,
+and sends transactions on testnet only.
+
+## Repository layout
+```
+contracts/  Foundry project: kit contracts, demo vaults, tests
+cli/        portcheck CLI (TypeScript)
+demo/       testnet scripts and the recorded run
+web/        project website (Vite + React)
+```
+
+## Limits
+- QGuard and Portcullis are opt-in: they protect accounts that adopt them, not the whole EVM lane.
+- QGuard's owner must hold the ML-DSA secret to authorise each call; the signature does not bind gas.
+- portcheck finds bypasses only where negative tests exist; `scan` results are candidates, not findings.
+
+Further findings from this review are being disclosed privately to the QoreChain team.
+
+## License
+MIT
