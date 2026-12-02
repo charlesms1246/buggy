@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { parseAbiItem, type Address, type Hex } from 'viem'
+import { parseAbi, parseAbiItem, type Address, type Hex } from 'viem'
 import { short, testnet } from '../lib/chains'
 import { deployments, txUrl } from '../lib/deployments'
 import { Block, Chip, FeatureHead, Window } from '../ui/ui'
@@ -16,14 +16,29 @@ const isCurrent = (rows: Row[], i: number) =>
 
 const registry = deployments.contracts.Attestations
 
+// The RPC refuses log queries wider than 10,000 blocks, so walk forward from the deploy block in windows until every
+// record the registry counts has been found.
+const WINDOW = 10_000n
+async function readAll(address: Address) {
+  const [count, head] = await Promise.all([
+    testnet.readContract({ address, abi: parseAbi(['function count() view returns (uint256)']), functionName: 'count' }),
+    testnet.getBlockNumber(),
+  ])
+  const logs = []
+  for (let from = BigInt(deployments.deployBlock ?? 0); from <= head && BigInt(logs.length) < count; from += WINDOW) {
+    const to = from + WINDOW - 1n < head ? from + WINDOW - 1n : head
+    logs.push(...(await testnet.getLogs({ address, event: attested, fromBlock: from, toBlock: to })))
+  }
+  return logs
+}
+
 export function Attestations() {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (!registry) return
-    testnet
-      .getLogs({ address: registry, event: attested, fromBlock: BigInt(deployments.deployBlock ?? 0), toBlock: 'latest' })
+    readAll(registry)
       .then((logs) =>
         setRows(
           logs.reverse().map((l) => ({
