@@ -22,7 +22,7 @@ export interface TestRow {
 
 // Reasons that can only come from a revert in the code under test. Anything else may be a test's own
 // complaint that a forgery was accepted, which is indistinguishable from a revert string.
-const PROVEN_REVERT = /^(?:setUp: )?(?:EvmError:|Error != expected error:)|precompile[ _]?inactive|MalformedReturn\(/i;
+const PROVEN_REVERT = /^(?:setUp: )?EvmError:|precompile[ _]?inactive|MalformedReturn\(/i;
 
 const INACTIVE = /precompile[ _]?inactive|MalformedReturn\(/i;
 
@@ -46,7 +46,7 @@ export function classify(testnet: Outcome, mainnet: Outcome): Classification {
   if (/did not revert/i.test(reason)) return "SILENT_BYPASS";
   // A mismatched vm.expectRevert proves a revert, but not where it came from: a gate that let the call through can
   // still revert later (an empty vault's "send failed"). Only count it when the actual error is the missing precompile.
-  const mismatch = /^(?:setUp: )?Error != expected error: (.*?) != /.exec(reason);
+  const mismatch = /^(?:setUp: )?Error != expected error: ([\s\S]*?) != /.exec(reason);
   if (mismatch) return INACTIVE.test(mismatch[1]) ? "FAIL_CLOSED" : "DIVERGED";
   return PROVEN_REVERT.test(reason) ? "FAIL_CLOSED" : "DIVERGED";
 }

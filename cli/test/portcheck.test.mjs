@@ -63,6 +63,7 @@ test("a mismatched expectRevert counts as fail-closed only when the precompile i
     "FAIL_CLOSED",
   );
   assert.equal(classify(ok, fail("Error != expected error: MalformedReturn(0x0a01) != BadSignature()")), "FAIL_CLOSED");
+  assert.equal(classify(ok, fail("Error != expected error: send failed\nmore detail != BadSignature()")), "DIVERGED");
 });
 
 test("a setUp revert on mainnet fails the whole suite closed", () => {

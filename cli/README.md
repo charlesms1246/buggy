@@ -49,8 +49,8 @@ Runs your Foundry tests twice in a temporary copy of the project:
 | `SKIPPED` | skipped by the test itself |
 
 `FAIL_CLOSED` is only given when the failure is provably a revert caused by the missing precompile: an `EvmError`, an
-error naming an inactive precompile or malformed return, or a mismatched `vm.expectRevert` whose actual error is one of
-those. A mismatch with any other actual error (say an empty vault's `send failed` after the gate let the call through)
+error naming an inactive precompile or malformed return, or a mismatched `vm.expectRevert` whose actual error names an
+inactive precompile or malformed return. A mismatch with any other actual error (say an empty vault's `send failed` after the gate let the call through)
 is `DIVERGED`.
 
 `PASS_BOTH` on a test that expects a valid signature to be accepted deserves a look: the naive demo vault's happy path
